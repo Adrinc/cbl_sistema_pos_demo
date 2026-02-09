@@ -37,27 +37,30 @@ class _ScannerPageState extends State<ScannerPage> {
     final isMobile = MediaQuery.of(context).size.width <= PosConfig.mobileSize;
     final scannerProvider = context.watch<ScannerProvider>();
 
-    return Scaffold(
-      backgroundColor: theme.background,
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(isMobile ? 16 : 24),
-        child: isMobile ? _buildMobileLayout() : _buildDesktopLayout(),
-      ),
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      child:isMobile ? _buildMobileLayout() : _buildDesktopLayout(),
     );
   }
 
   Widget _buildDesktopLayout() {
     final scannerProvider = context.watch<ScannerProvider>();
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Columna izquierda - Scanner y controles
-        Expanded(
-          flex: 2,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final leftWidth = constraints.maxWidth * 0.4; // 40%
+        final rightWidth = constraints.maxWidth * 0.6 - 24; // 60% menos el spacing
+        
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Columna izquierda - Scanner y controles
+            SizedBox(
+              width: leftWidth,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
               // Selector de tipo de código
               CodeTypeSelector(
                 selectedType: scannerProvider.selectedCodeType,
@@ -95,23 +98,27 @@ class _ScannerPageState extends State<ScannerPage> {
                 enabled: !scannerProvider.isScanning,
               ),
             ],
-          ),
-        ),
+              ),
+            ),
 
-        const SizedBox(width: 24),
+            const SizedBox(width: 24),
 
-        // Columna derecha - Últimos escaneados y resumen
-        Expanded(
-          flex: 3,
-          child: Column(
-            children: [
-              const LastScannedCards(),
-              const SizedBox(height: 24),
-              const SaleSummaryWidget(),
-            ],
-          ),
-        ),
-      ],
+            // Columna derecha - Últimos escaneados y resumen
+            SizedBox(
+              width: rightWidth,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const LastScannedCards(),
+                  const SizedBox(height: 24),
+                  const SaleSummaryWidget(),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 

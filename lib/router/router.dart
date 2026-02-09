@@ -9,14 +9,14 @@ import 'package:lector_codigos_barra_demo/pages/inventory/inventory_page.dart';
 import 'package:lector_codigos_barra_demo/pages/sales_history/sales_history_page.dart';
 import 'package:lector_codigos_barra_demo/pages/reports/reports_page.dart';
 import 'package:lector_codigos_barra_demo/pages/configuracion/configuracion_page.dart';
-import 'package:lector_codigos_barra_demo/pages/page_not_found.dart';
+import 'package:lector_codigos_barra_demo/pages/page_not_found/page_not_found.dart';
 
 /// Configuración de rutas del sistema POS
 final GoRouter router = GoRouter(
   debugLogDiagnostics: false,
   navigatorKey: navigatorKey,
   initialLocation: Routes.scanner, // Landing page
-  errorBuilder: (context, state) => const PageNotFoundPage(),
+  errorBuilder: (context, state) => const PageNotFound(),
   routes: <RouteBase>[
     ShellRoute(
       builder: (context, state, child) {
