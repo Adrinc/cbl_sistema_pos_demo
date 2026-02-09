@@ -272,6 +272,7 @@ class _SaleItemsGridState extends State<SaleItemsGrid> {
               gridBorderRadius: BorderRadius.circular(12),
               evenRowColor: theme.background,
               oddRowColor: theme.surface,
+              rowHeight: 75,
             ),
             columnSize: const PlutoGridColumnSizeConfig(
               autoSizeMode: PlutoAutoSizeMode.scale,

@@ -76,6 +76,7 @@ class _ProductGridState extends State<ProductGrid> {
               enableCellBorderHorizontal: true,
               oddRowColor: theme.background,
               evenRowColor: theme.surface,
+              rowHeight: 75,
             ),
             columnSize: const PlutoGridColumnSizeConfig(
               autoSizeMode: PlutoAutoSizeMode.scale,
@@ -115,7 +116,8 @@ class _ProductGridState extends State<ProductGrid> {
         width: 140,
         enableEditingMode: false,
         renderer: (rendererContext) {
-          final product = rendererContext.row.cells['product']?.value as Product;
+          final product =
+              rendererContext.row.cells['product']?.value as Product;
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
@@ -152,12 +154,14 @@ class _ProductGridState extends State<ProductGrid> {
         width: 280,
         enableEditingMode: false,
         renderer: (rendererContext) {
-          final product = rendererContext.row.cells['product']?.value as Product;
+          final product =
+              rendererContext.row.cells['product']?.value as Product;
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   product.name,
@@ -280,11 +284,11 @@ class _ProductGridState extends State<ProductGrid> {
         enableEditingMode: false,
         renderer: (rendererContext) {
           final stock = rendererContext.row.cells['stock']?.value as int;
-          
+
           Color statusColor;
           String statusLabel;
           IconData statusIcon;
-          
+
           if (stock > 10) {
             statusColor = theme.success;
             statusLabel = 'OK';
@@ -298,7 +302,7 @@ class _ProductGridState extends State<ProductGrid> {
             statusLabel = 'Agotado';
             statusIcon = Icons.cancel_rounded;
           }
-          
+
           return Container(
             padding: const EdgeInsets.all(8),
             alignment: Alignment.center,
@@ -341,8 +345,9 @@ class _ProductGridState extends State<ProductGrid> {
         enableEditingMode: false,
         enableSorting: false,
         renderer: (rendererContext) {
-          final product = rendererContext.row.cells['product']?.value as Product;
-          
+          final product =
+              rendererContext.row.cells['product']?.value as Product;
+
           return Container(
             padding: const EdgeInsets.all(8),
             child: Row(
@@ -407,9 +412,15 @@ class _ProductGridState extends State<ProductGrid> {
           'category': PlutoCell(value: product.category),
           'price': PlutoCell(value: product.price),
           'stock': PlutoCell(value: product.stock),
-          'status': PlutoCell(value: product.stock > 10 ? 'OK' : product.stock > 0 ? 'Bajo' : 'Agotado'),
+          'status': PlutoCell(
+              value: product.stock > 10
+                  ? 'OK'
+                  : product.stock > 0
+                      ? 'Bajo'
+                      : 'Agotado'),
           'actions': PlutoCell(value: ''),
-          'product': PlutoCell(value: product), // Referencia completa al producto
+          'product':
+              PlutoCell(value: product), // Referencia completa al producto
         },
       );
     }).toList();

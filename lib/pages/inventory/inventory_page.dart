@@ -250,20 +250,25 @@ class _InventoryPageState extends State<InventoryPage> {
                         height: constraints.maxHeight - 32,
                         child: ProductCards(
                           products: filteredProducts,
-                          onEdit: (product) => _showProductForm(context, product),
-                          onDelete: (product) => _confirmDelete(context, product),
-                          onTap: (product) => _showProductDetails(context, product),
+                          onEdit: (product) =>
+                              _showProductForm(context, product),
+                          onDelete: (product) =>
+                              _confirmDelete(context, product),
+                          onTap: (product) =>
+                              _showProductDetails(context, product),
                         ),
                       )
                     else
                       SizedBox(
-                        height: _showAlerts 
-                            ? constraints.maxHeight - 180 
+                        height: _showAlerts
+                            ? constraints.maxHeight - 180
                             : constraints.maxHeight - 60,
                         child: ProductGrid(
                           products: filteredProducts,
-                          onEdit: (product) => _showProductForm(context, product),
-                          onDelete: (product) => _confirmDelete(context, product),
+                          onEdit: (product) =>
+                              _showProductForm(context, product),
+                          onDelete: (product) =>
+                              _confirmDelete(context, product),
                         ),
                       ),
                   ],
