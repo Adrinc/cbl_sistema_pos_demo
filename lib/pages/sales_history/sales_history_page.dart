@@ -51,92 +51,92 @@ class _SalesHistoryPageState extends State<SalesHistoryPage> {
 
     return Column(
       children: [
-          // Filtros
-          SalesFilters(
-            searchController: _searchController,
-            dateRange: _dateRange,
-            selectedCashier: _selectedCashier,
-            availableCashiers: availableCashiers,
-            onClearFilters: () {
-              setState(() {
-                _searchController.clear();
-                _dateRange = null;
-                _selectedCashier = null;
-              });
-            },
-            onDateRangeChanged: (range) {
-              setState(() => _dateRange = range);
-            },
-            onCashierChanged: (cashier) {
-              setState(() => _selectedCashier = cashier);
-            },
-            onPickDateRange: () => _pickDateRange(context),
-          ),
+        // Filtros
+        SalesFilters(
+          searchController: _searchController,
+          dateRange: _dateRange,
+          selectedCashier: _selectedCashier,
+          availableCashiers: availableCashiers,
+          onClearFilters: () {
+            setState(() {
+              _searchController.clear();
+              _dateRange = null;
+              _selectedCashier = null;
+            });
+          },
+          onDateRangeChanged: (range) {
+            setState(() => _dateRange = range);
+          },
+          onCashierChanged: (cashier) {
+            setState(() => _selectedCashier = cashier);
+          },
+          onPickDateRange: () => _pickDateRange(context),
+        ),
 
-          // Header con estadísticas
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: theme.surface,
-              border: Border(
-                bottom: BorderSide(color: theme.border),
+        // Header con estadísticas
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: theme.surface,
+            border: Border(
+              bottom: BorderSide(color: theme.border),
+            ),
+          ),
+          child: Row(
+            children: [
+              // Total de ventas
+              Expanded(
+                child: _buildStatCard(
+                  icon: Icons.receipt_long_rounded,
+                  label: 'Total Ventas',
+                  value: filteredSales.length.toString(),
+                  color: theme.primary,
+                  theme: theme,
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                // Total de ventas
-                Expanded(
-                  child: _buildStatCard(
-                    icon: Icons.receipt_long_rounded,
-                    label: 'Total Ventas',
-                    value: filteredSales.length.toString(),
-                    color: theme.primary,
-                    theme: theme,
-                  ),
-                ),
-                const SizedBox(width: 12),
+              const SizedBox(width: 12),
 
-                // Total recaudado
-                Expanded(
-                  child: _buildStatCard(
-                    icon: Icons.attach_money_rounded,
-                    label: 'Total Recaudado',
-                    value: _calculateTotal(filteredSales),
-                    color: theme.success,
-                    theme: theme,
-                  ),
+              // Total recaudado
+              Expanded(
+                child: _buildStatCard(
+                  icon: Icons.attach_money_rounded,
+                  label: 'Total Recaudado',
+                  value: _calculateTotal(filteredSales),
+                  color: theme.success,
+                  theme: theme,
                 ),
-                const SizedBox(width: 12),
+              ),
+              const SizedBox(width: 12),
 
-                // Promedio por venta
-                Expanded(
-                  child: _buildStatCard(
-                    icon: Icons.trending_up_rounded,
-                    label: 'Promedio/Venta',
-                    value: _calculateAverage(filteredSales),
-                    color: theme.accent,
-                    theme: theme,
-                  ),
+              // Promedio por venta
+              Expanded(
+                child: _buildStatCard(
+                  icon: Icons.trending_up_rounded,
+                  label: 'Promedio/Venta',
+                  value: _calculateAverage(filteredSales),
+                  color: theme.accent,
+                  theme: theme,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
 
-          // Contenido principal
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: filteredSales.isEmpty
-                  ? _buildEmptyState(theme)
-                  : isMobile
-                      ? _buildMobileList(filteredSales, theme)
-                      : SalesPlutoGrid(
-                          sales: filteredSales,
-                          onViewDetails: (sale) => _showSaleDetail(context, sale),
-                        ),
-            ),
+        // Contenido principal
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: filteredSales.isEmpty
+                ? _buildEmptyState(theme)
+                : isMobile
+                    ? _buildMobileList(filteredSales, theme)
+                    : SalesPlutoGrid(
+                        sales: filteredSales,
+                        onViewDetails: (sale) => _showSaleDetail(context, sale),
+                      ),
           ),
-        ],
+        ),
+      ],
     );
   }
 
@@ -157,8 +157,10 @@ class _SalesHistoryPageState extends State<SalesHistoryPage> {
     if (_dateRange != null) {
       filtered = filtered.where((s) {
         final saleDate = DateTime(s.date.year, s.date.month, s.date.day);
-        final start = DateTime(_dateRange!.start.year, _dateRange!.start.month, _dateRange!.start.day);
-        final end = DateTime(_dateRange!.end.year, _dateRange!.end.month, _dateRange!.end.day);
+        final start = DateTime(_dateRange!.start.year, _dateRange!.start.month,
+            _dateRange!.start.day);
+        final end = DateTime(
+            _dateRange!.end.year, _dateRange!.end.month, _dateRange!.end.day);
         return (saleDate.isAfter(start) || saleDate.isAtSameMomentAs(start)) &&
             (saleDate.isBefore(end) || saleDate.isAtSameMomentAs(end));
       }).toList();
@@ -358,7 +360,8 @@ class _SalesHistoryPageState extends State<SalesHistoryPage> {
               // Cajero y productos
               Row(
                 children: [
-                  Icon(Icons.person_rounded, size: 16, color: theme.textSecondary),
+                  Icon(Icons.person_rounded,
+                      size: 16, color: theme.textSecondary),
                   const SizedBox(width: 6),
                   Text(
                     sale.cashier,
@@ -368,7 +371,8 @@ class _SalesHistoryPageState extends State<SalesHistoryPage> {
                     ),
                   ),
                   const SizedBox(width: 16),
-                  Icon(Icons.shopping_bag_rounded, size: 16, color: theme.textSecondary),
+                  Icon(Icons.shopping_bag_rounded,
+                      size: 16, color: theme.textSecondary),
                   const SizedBox(width: 6),
                   Text(
                     '${sale.itemCount} ${sale.itemCount == 1 ? 'producto' : 'productos'}',
@@ -384,7 +388,8 @@ class _SalesHistoryPageState extends State<SalesHistoryPage> {
 
               // Total
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: theme.success.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),

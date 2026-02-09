@@ -21,96 +21,96 @@ class ReportsPage extends StatelessWidget {
     return SingleChildScrollView(
       padding: EdgeInsets.all(isMobile ? 16 : 24),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Page Title
-            Text(
-              'Reportes y Estadísticas',
-              style: TextStyle(
-                fontSize: isMobile ? 24 : 28,
-                fontWeight: FontWeight.bold,
-                color: theme.textPrimary,
-              ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Page Title
+          Text(
+            'Reportes y Estadísticas',
+            style: TextStyle(
+              fontSize: isMobile ? 24 : 28,
+              fontWeight: FontWeight.bold,
+              color: theme.textPrimary,
             ),
-            
-            const SizedBox(height: 8),
-            
-            Text(
-              'Análisis de ventas, productos y tendencias',
-              style: TextStyle(
-                fontSize: 14,
-                color: theme.textSecondary,
-              ),
+          ),
+
+          const SizedBox(height: 8),
+
+          Text(
+            'Análisis de ventas, productos y tendencias',
+            style: TextStyle(
+              fontSize: 14,
+              color: theme.textSecondary,
             ),
-            
+          ),
+
+          const SizedBox(height: 24),
+
+          // KPI Cards
+          const KpiCards(),
+
+          const SizedBox(height: 32),
+
+          // Charts Section
+          if (isMobile) ...[
+            // Mobile: Stacked layout
+            _buildChartCard(
+              theme: theme,
+              child: const DailySalesChart(),
+            ),
+
             const SizedBox(height: 24),
-            
-            // KPI Cards
-            const KpiCards(),
-            
-            const SizedBox(height: 32),
-            
-            // Charts Section
-            if (isMobile) ...[
-              // Mobile: Stacked layout
-              _buildChartCard(
-                theme: theme,
-                child: const DailySalesChart(),
-              ),
-              
-              const SizedBox(height: 24),
-              
-              _buildChartCard(
-                theme: theme,
-                child: const SalesByCategoryChart(),
-              ),
-              
-              const SizedBox(height: 24),
-              
-              _buildChartCard(
-                theme: theme,
-                child: const TopProductsChart(),
-              ),
-            ] else ...[
-              // Desktop: Grid layout
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left column: Daily Sales Chart
-                  Expanded(
-                    flex: 2,
-                    child: _buildChartCard(
-                      theme: theme,
-                      child: const DailySalesChart(),
-                    ),
-                  ),
-                  
-                  const SizedBox(width: 24),
-                  
-                  // Right column: Sales by Category
-                  Expanded(
-                    flex: 1,
-                    child: _buildChartCard(
-                      theme: theme,
-                      child: const SalesByCategoryChart(),
-                    ),
-                  ),
-                ],
-              ),
-              
-              const SizedBox(height: 24),
-              
-              // Full width: Top Products
-              _buildChartCard(
-                theme: theme,
-                child: const TopProductsChart(),
-              ),
-            ],
-            
-            // Bottom spacing
+
+            _buildChartCard(
+              theme: theme,
+              child: const SalesByCategoryChart(),
+            ),
+
             const SizedBox(height: 24),
+
+            _buildChartCard(
+              theme: theme,
+              child: const TopProductsChart(),
+            ),
+          ] else ...[
+            // Desktop: Grid layout
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Left column: Daily Sales Chart
+                Expanded(
+                  flex: 2,
+                  child: _buildChartCard(
+                    theme: theme,
+                    child: const DailySalesChart(),
+                  ),
+                ),
+
+                const SizedBox(width: 24),
+
+                // Right column: Sales by Category
+                Expanded(
+                  flex: 1,
+                  child: _buildChartCard(
+                    theme: theme,
+                    child: const SalesByCategoryChart(),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+
+            // Full width: Top Products
+            _buildChartCard(
+              theme: theme,
+              child: const TopProductsChart(),
+            ),
           ],
-        ),
+
+          // Bottom spacing
+          const SizedBox(height: 24),
+        ],
+      ),
     );
   }
 

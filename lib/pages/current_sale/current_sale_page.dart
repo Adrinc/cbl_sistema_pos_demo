@@ -21,33 +21,30 @@ class CurrentSalePage extends StatelessWidget {
     return SingleChildScrollView(
       padding: EdgeInsets.all(isMobile ? 16 : 24),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header
-            _buildHeader(theme, cartProvider, isMobile),
-            
-            const SizedBox(height: 24),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          _buildHeader(theme, cartProvider, isMobile),
 
-            // Items table/list
-            if (isMobile)
-              const SaleItemsList()
-            else
-              const SaleItemsGrid(),
+          const SizedBox(height: 24),
 
-            const SizedBox(height: 24),
+          // Items table/list
+          if (isMobile) const SaleItemsList() else const SaleItemsGrid(),
 
-            // Totals
-            const SaleTotals(),
+          const SizedBox(height: 24),
 
-            const SizedBox(height: 24),
+          // Totals
+          const SaleTotals(),
 
-            // Actions
-            SaleActions(isMobile: isMobile),
+          const SizedBox(height: 24),
 
-            // Extra spacing for mobile
-            if (isMobile) const SizedBox(height: 80),
-          ],
-        ),
+          // Actions
+          SaleActions(isMobile: isMobile),
+
+          // Extra spacing for mobile
+          if (isMobile) const SizedBox(height: 80),
+        ],
+      ),
     );
   }
 

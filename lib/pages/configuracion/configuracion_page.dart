@@ -17,14 +17,14 @@ class _ConfiguracionPageState extends State<ConfiguracionPage> {
   final String _storeName = 'CBLuna Demo Store';
   final String _currency = 'USD';
   final double _taxRate = 16.0;
-  
+
   // Receipt settings
   bool _printAfterSale = true;
   bool _includeLogo = true;
   final TextEditingController _footerMessageController = TextEditingController(
     text: 'Gracias por su compra. ¡Vuelva pronto!',
   );
-  
+
   // Scanner settings
   bool _autoAddToCart = true;
   bool _beepOnScan = true;
@@ -45,221 +45,209 @@ class _ConfiguracionPageState extends State<ConfiguracionPage> {
     return SingleChildScrollView(
       padding: EdgeInsets.all(isMobile ? 16 : 24),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Page Title
-            Text(
-              'Configuración del Sistema',
-              style: TextStyle(
-                fontSize: isMobile ? 24 : 28,
-                fontWeight: FontWeight.bold,
-                color: theme.textPrimary,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Page Title
+          Text(
+            'Configuración del Sistema',
+            style: TextStyle(
+              fontSize: isMobile ? 24 : 28,
+              fontWeight: FontWeight.bold,
+              color: theme.textPrimary,
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          Text(
+            'Parámetros generales, recibo y escáner',
+            style: TextStyle(
+              fontSize: 14,
+              color: theme.textSecondary,
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // General Section
+          _buildSection(
+            theme: theme,
+            title: 'General',
+            icon: Icons.store,
+            color: theme.primary,
+            children: [
+              _buildReadOnlyField(
+                theme: theme,
+                label: 'Nombre de la Tienda',
+                value: _storeName,
+                icon: Icons.storefront,
               ),
-            ),
-            
-            const SizedBox(height: 8),
-            
-            Text(
-              'Parámetros generales, recibo y escáner',
-              style: TextStyle(
-                fontSize: 14,
-                color: theme.textSecondary,
+              const SizedBox(height: 16),
+              _buildReadOnlyField(
+                theme: theme,
+                label: 'Moneda',
+                value: _currency,
+                icon: Icons.attach_money,
               ),
-            ),
-            
-            const SizedBox(height: 24),
-            
-            // General Section
-            _buildSection(
-              theme: theme,
-              title: 'General',
-              icon: Icons.store,
-              color: theme.primary,
-              children: [
-                _buildReadOnlyField(
-                  theme: theme,
-                  label: 'Nombre de la Tienda',
-                  value: _storeName,
-                  icon: Icons.storefront,
-                ),
-                
-                const SizedBox(height: 16),
-                
-                _buildReadOnlyField(
-                  theme: theme,
-                  label: 'Moneda',
-                  value: _currency,
-                  icon: Icons.attach_money,
-                ),
-                
-                const SizedBox(height: 16),
-                
-                _buildReadOnlyField(
-                  theme: theme,
-                  label: 'Tasa de IVA',
-                  value: '${_taxRate.toStringAsFixed(2)}%',
-                  icon: Icons.percent,
-                ),
-              ],
-            ),
-            
-            const SizedBox(height: 24),
-            
-            // Receipt Section
-            _buildSection(
-              theme: theme,
-              title: 'Recibo',
-              icon: Icons.receipt_long,
-              color: theme.success,
-              children: [
-                _buildToggleField(
-                  theme: theme,
-                  label: 'Imprimir después de la venta',
-                  value: _printAfterSale,
-                  onChanged: (value) {
-                    setState(() {
-                      _printAfterSale = value;
-                    });
-                  },
-                ),
-                
-                const SizedBox(height: 16),
-                
-                _buildToggleField(
-                  theme: theme,
-                  label: 'Incluir logo en el recibo',
-                  value: _includeLogo,
-                  onChanged: (value) {
-                    setState(() {
-                      _includeLogo = value;
-                    });
-                  },
-                ),
-                
-                const SizedBox(height: 16),
-                
-                _buildTextAreaField(
-                  theme: theme,
-                  label: 'Mensaje del pie de página',
-                  controller: _footerMessageController,
-                  icon: Icons.message,
-                  maxLines: 3,
-                ),
-              ],
-            ),
-            
-            const SizedBox(height: 24),
-            
-            // Scanner Section
-            _buildSection(
-              theme: theme,
-              title: 'Escáner',
-              icon: Icons.qr_code_scanner,
-              color: theme.accent,
-              children: [
-                _buildToggleField(
-                  theme: theme,
-                  label: 'Agregar automáticamente al carrito',
-                  value: _autoAddToCart,
-                  onChanged: (value) {
-                    setState(() {
-                      _autoAddToCart = value;
-                    });
-                  },
-                ),
-                
-                const SizedBox(height: 16),
-                
-                _buildToggleField(
-                  theme: theme,
-                  label: 'Beep al escanear',
-                  value: _beepOnScan,
-                  onChanged: (value) {
-                    setState(() {
-                      _beepOnScan = value;
-                    });
-                  },
-                ),
-                
-                const SizedBox(height: 16),
-                
-                _buildToggleField(
-                  theme: theme,
-                  label: 'Vibrar al escanear (móvil)',
-                  value: _vibrateOnScan,
-                  onChanged: (value) {
-                    setState(() {
-                      _vibrateOnScan = value;
-                    });
-                  },
-                ),
-              ],
-            ),
-            
-            const SizedBox(height: 32),
-            
-            // Save Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  _showSaveDialog(theme);
+              const SizedBox(height: 16),
+              _buildReadOnlyField(
+                theme: theme,
+                label: 'Tasa de IVA',
+                value: '${_taxRate.toStringAsFixed(2)}%',
+                icon: Icons.percent,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 24),
+
+          // Receipt Section
+          _buildSection(
+            theme: theme,
+            title: 'Recibo',
+            icon: Icons.receipt_long,
+            color: theme.success,
+            children: [
+              _buildToggleField(
+                theme: theme,
+                label: 'Imprimir después de la venta',
+                value: _printAfterSale,
+                onChanged: (value) {
+                  setState(() {
+                    _printAfterSale = value;
+                  });
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+              ),
+              const SizedBox(height: 16),
+              _buildToggleField(
+                theme: theme,
+                label: 'Incluir logo en el recibo',
+                value: _includeLogo,
+                onChanged: (value) {
+                  setState(() {
+                    _includeLogo = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              _buildTextAreaField(
+                theme: theme,
+                label: 'Mensaje del pie de página',
+                controller: _footerMessageController,
+                icon: Icons.message,
+                maxLines: 3,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 24),
+
+          // Scanner Section
+          _buildSection(
+            theme: theme,
+            title: 'Escáner',
+            icon: Icons.qr_code_scanner,
+            color: theme.accent,
+            children: [
+              _buildToggleField(
+                theme: theme,
+                label: 'Agregar automáticamente al carrito',
+                value: _autoAddToCart,
+                onChanged: (value) {
+                  setState(() {
+                    _autoAddToCart = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              _buildToggleField(
+                theme: theme,
+                label: 'Beep al escanear',
+                value: _beepOnScan,
+                onChanged: (value) {
+                  setState(() {
+                    _beepOnScan = value;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+              _buildToggleField(
+                theme: theme,
+                label: 'Vibrar al escanear (móvil)',
+                value: _vibrateOnScan,
+                onChanged: (value) {
+                  setState(() {
+                    _vibrateOnScan = value;
+                  });
+                },
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 32),
+
+          // Save Button
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () {
+                _showSaveDialog(theme);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
-                  'Guardar Configuración',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+              ),
+              child: const Text(
+                'Guardar Configuración',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            
-            const SizedBox(height: 16),
-            
-            // Info Note
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: theme.accent.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: theme.accent.withOpacity(0.3),
-                  width: 1,
-                ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Info Note
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: theme.accent.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: theme.accent.withOpacity(0.3),
+                width: 1,
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: theme.accent,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Nota: Esta es una aplicación demo. Los cambios no se guardarán permanentemente.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: theme.textSecondary,
-                      ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  color: theme.accent,
+                  size: 20,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Nota: Esta es una aplicación demo. Los cambios no se guardarán permanentemente.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: theme.textSecondary,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            
-            const SizedBox(height: 24),
-          ],
-        ),
+          ),
+
+          const SizedBox(height: 24),
+        ],
+      ),
     );
   }
 
@@ -313,9 +301,9 @@ class _ConfiguracionPageState extends State<ConfiguracionPage> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 20),
-          
+
           // Section Content
           ...children,
         ],
