@@ -1,5 +1,7 @@
-// Models for DemoCorp CRM Demo
-// All complex Supabase models removed - using simple mock data instead
+/// Barrel file - Exporta todos los modelos
+library models;
 
-export 'package:nethive_neo/models/service.dart';
-export 'package:nethive_neo/models/state.dart';
+export 'product.dart';
+export 'sale_item.dart';
+export 'sale.dart';
+export 'scan_result.dart';

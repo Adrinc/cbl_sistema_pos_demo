@@ -1,4 +1,9 @@
-// Providers for DemoCorp CRM Demo
-// Only UI state providers - no backend connection providers
+/// Barrel file - Exporta todos los providers
+library providers;
 
-export 'package:nethive_neo/providers/visual_state_provider.dart';
+export 'navigation_provider.dart';
+export 'theme_provider.dart';
+export 'scanner_provider.dart';
+export 'cart_provider.dart';
+export 'inventory_provider.dart';
+export 'sales_history_provider.dart';

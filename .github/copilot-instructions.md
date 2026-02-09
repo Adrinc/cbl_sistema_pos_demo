@@ -1,28 +1,29 @@
-# Copilot Instructions for Payment Optimization Demo
+# Copilot Instructions for Barcode & QR Scanner POS Demo
 
-## ⚠️ REGLA CRÍTICA - NUNCA EJECUTAR EN WINDOWS
-**NUNCA ejecutar la aplicación en Windows con `flutter run -d windows`.**
+## ⚠️ REGLA CRÍTICA - SIEMPRE EJECUTAR EN WEB
 **Esta es una aplicación WEB. Siempre usar Chrome: `flutter run -d chrome`**
 **NO usar: `flutter run -d windows`, `flutter run -d macos`, `flutter run -d linux`**
+**La funcionalidad de escaneo (simulada y real) está optimizada para navegadores web (desktop y mobile)**
 
 ## Project Overview
-**Demo de Optimización de Pagos y Operaciones Financieras** is a cross-platform Flutter demo application (Web, Windows, iOS, Android, macOS, Linux) showcasing a professional payment optimization system for enterprise financial operations. Built with Provider state management, responsive design, PlutoGrid tables (desktop), Syncfusion charts, and elegant UI components. **This is a pure demo application with hardcoded data - NO backend connections, NO authentication, NO data persistence.**
+**Demo de Sistema POS con Lector de Códigos de Barra y QR** is a professional Flutter web application showcasing an enterprise-grade Point of Sale (POS) system with barcode/QR scanning capabilities. Built with Provider state management, responsive design, PlutoGrid tables (desktop), FL Chart visualizations, and elegant UI components. **This is a pure demo application with hardcoded data - NO backend connections, NO authentication, NO data persistence.**
 
-**Purpose**: Demonstrate CBLuna's capabilities in creating sophisticated financial dashboards for payment optimization, supplier management, DPP (Descuento por Pronto Pago), Pull/Push payment schemes, and savings analysis for enterprise clients.
+**Purpose**: Demonstrate CBLuna's capabilities in creating sophisticated retail/commercial POS systems with product scanning, inventory management, sales tracking, and real-time analytics for enterprise clients.
 
-**Demo Context**: A multinational company with multiple suppliers seeking to optimize their payment flow and capture early payment benefits during a specific fiscal year (2026).
+**Demo Context**: A modern retail store/supermarket seeking to streamline checkout operations, track inventory, and analyze sales patterns with integrated barcode/QR scanning technology.**Target Users**: Retail managers, store owners, IT directors, cashiers, inventory managers
 
 ## Architecture Patterns
 
 ### Page Structure & Modularity
 - **Page Organization**: Each page has its own folder under `lib/pages/`
 - **Page-Specific Widgets**: Each page folder contains its own `widgets/` subfolder for modular components
-  - Example: `lib/pages/facturas/widgets/factura_form.dart`, `lib/pages/dashboard/widgets/savings_chart.dart`
+  - Example: `lib/pages/scanner/widgets/camera_simulator.dart`, `lib/pages/inventory/widgets/product_grid.dart`
   - This keeps pages under 700 lines by extracting complex components
 - **Global Widgets**: Shared components (Sidebar, Header, Navbar) live in `lib/widgets/`
 - **Folder Structure**:
-  - `lib/pages/dashboard/` → `dashboard_page.dart` + `widgets/` subfolder
-  - `lib/pages/facturas/` → `facturas_page.dart` + `widgets/` subfolder
+  - `lib/pages/scanner/` → `scanner_page.dart` + `widgets/` subfolder (landing/main page)
+  - `lib/pages/current_sale/` → `current_sale_page.dart` + `widgets/` subfolder
+  - `lib/pages/inventory/` → `inventory_page.dart` + `widgets/` subfolder
   - `lib/widgets/` → Sidebar, Header, Navbar (used across all pages)
 - **Navigation**: No transition animations when switching pages via sidebar (use `NoTransitionPage` or `pageBuilder` with zero duration)
 
@@ -31,16 +32,16 @@
 - **Key Providers** (in `lib/providers/`):
   - `NavigationProvider()`: Handles navigation between pages
   - `ThemeProvider()`: Manages light/dark mode toggle
-  - `FacturaProvider()`: Manages invoice CRUD operations (in-memory)
-  - `ProveedorProvider()`: Manages supplier data and agreements
-  - `PagoProvider()`: Manages payment operations and optimization
-  - `ValidacionProvider()`: Manages validations and credit notes
+  - `ScannerProvider()`: Manages scanning operations, last scanned products, scanner state
+  - `CartProvider()`: Manages current sale (items in cart, quantities, totals)
+  - `InventoryProvider()`: Manages product catalog and stock levels (in-memory CRUD)
+  - `SalesHistoryProvider()`: Manages completed sales history
   - Demo-specific providers for temporary UI state only
 - **Setup**: Providers are registered in `main()` via `MultiProvider` before app initialization
 - Reference: [lib/main.dart](lib/main.dart)
 
 ### Routing
-- **Router**: `go_router: ^14.8.1` for declarative navigation
+- **Router**: `go_router: ^14.6.2` for declarative navigation
 - **Key Config**: Single router file at [lib/router/router.dart](lib/router/router.dart)
 - **URL Strategy**: Uses `url_strategy: ^0.2.0` to remove `#` from web URLs (configured in `main()`)
 - **No Authentication**: Direct access to all pages - no login required
@@ -50,14 +51,12 @@
   - **Mobile Navbar (Drawer)**: Uses `context.go(route)` + `Navigator.of(context).pop()` to close drawer after navigation
   - **CRITICAL**: Always use BOTH `context.go()` for actual navigation AND provider update for UI state sync
 - Routes:
-  - `/` → Dashboard Financiero (landing page with KPIs and charts)
-  - `/facturas` → Gestión de Facturas (PlutoGrid on desktop, Cards on mobile)
-  - `/optimizacion` → Optimización de Pagos (core feature)
-  - `/simulador` → Simulador de Escenarios (interactive what-if analysis)
-  - `/validaciones` → Validación y Control (credit notes, payment status)
-  - `/proveedores` → Gestión de Proveedores (supplier agreements)
-  - `/reportes` → Reportes y Ahorro (advanced analytics)
-  - `/configuracion` → Configuración del Ejercicio (settings)
+  - `/` → Lector de Códigos (landing page - scanner interface)
+  - `/venta-actual` → Venta Actual (PlutoGrid on desktop with current cart)
+  - `/inventario` → Gestión de Inventario (PlutoGrid product catalog)
+  - `/historial` → Historial de Ventas (completed sales with analytics)
+  - `/reportes` → Reportes y Estadísticas (sales analytics, trends)
+  - `/configuracion` → Configuración del Sistema (settings)
   - External redirect: Exit button opens `https://cbluna.com/` in same window
 
 ### Theme System
@@ -94,11 +93,11 @@
     - Text Secondary: `#94A3B8` (Light gray)
     - Text Disabled: `#64748B` (Muted gray)
 - **Color Usage Rules**:
-  - **Blue** = Structure, control, navigation, primary actions
-  - **Green** = Benefits, savings, optimization, positive values
-  - **White/Gray** = Clarity, backgrounds, neutral elements
-  - **Amber** = Warnings, pending states, attention needed
-  - **Red** = Errors, losses, negative values, rejections
+  - **Blue** = Structure, control, navigation, primary actions, scanner interface
+  - **Green** = Success states, products added, sales completed, stock OK
+  - **White/Gray** = Clarity, backgrounds, neutral elements, product cards
+  - **Amber** = Warnings, low stock alerts, attention needed
+  - **Red** = Errors, product not found, out of stock, negative values
 - **Toggle Location**: Theme toggle button ONLY in `PageHeader` (removed from Sidebar and MobileNavbar to avoid duplicates)
 - **Theme Connection**: `ThemeProvider` connected to `MaterialApp.router` via `context.watch<ThemeProvider>()` in `main.dart`
 - **Storage**: Theme preference saved via `SharedPreferences` under key `__theme_mode__`
@@ -114,24 +113,29 @@
 - **Header Button**: Icon button in PageHeader that simulates AI assistant capability
 - **Icon**: `Icons.smart_toy_outlined` or similar AI icon
 - **Behavior**: Opens a dialog/bottom sheet with informational message
-- **Message Content**: "Este sistema puede integrar un asistente de IA para responder preguntas sobre optimización de pagos, análisis de facturas y recomendaciones financieras en tiempo real."
+- **Message Content**: "Este sistema puede integrar un asistente de IA para responder preguntas sobre productos, precios, stock, historial de ventas y recomendaciones en tiempo real."
 - **Purpose**: Demonstrate potential AI integration without actual implementation
 - **Visual**: Subtle pulse animation on icon to draw attention
 
 ### Data Layer (Mock/Hardcoded)
 - **Mock Data**: All data in [lib/data/mock_data.dart](lib/data/mock_data.dart)
-  - **Facturas**: 60-80 sample invoices with varied states
-    - 30% already paid (history)
-    - 40% pending with DPP available (opportunity)
-    - 20% pending without DPP (normal)
-    - 10% overdue or with issues (alerts)
-  - **Proveedores**: 12-15 fictional professional suppliers
-  - **Pagos**: 15-20 executed payments for history
-  - **Validaciones**: 20-25 validations (pending/approved/rejected)
-  - **Notas de Crédito**: 8-10 credit notes
-  - **Exercise Info**: Fiscal year 2026 (January-December)
-- **Currency**: USD with explicit symbol (`$ 22,780.00 USD`)
-- **Temporal Persistence**: Users can create/edit/delete records during session
+  - **Products**: 50-60 products with varied categories
+    - Bebidas (15-18 products)
+    - Snacks (10-12 products)
+    - Panadería (8-10 products)
+    - Lácteos (8-10 products)
+    - Limpieza (6-8 products)
+    - Electrónica básica (4-6 products)
+    - Farmacia (4-5 products)
+    - Cuidado Personal (5-7 products)
+  - Each product has unique barcode/QR code
+  - Mix of barcode and QR products (70% barcode, 30% QR)
+  - Varied price points: $5 - $500 USD
+  - Stock levels: Some products with low stock for alerts
+  - **Sales History**: 30-40 completed sales (past 30 days)
+  - **Current Date**: February 8, 2026
+- **Currency**: USD with explicit symbol (`$ 15.00 USD`)
+- **Temporal Persistence**: Users can scan products, modify quantities, complete sales during session
 - **No Real Persistence**: All changes lost on page refresh/app restart
 - **No Backend**: Zero API calls, zero database queries, pure in-memory operations
 - **Models**: Simplified models in [lib/models/](lib/models/)
@@ -139,89 +143,79 @@
 ### Data Models
 
 ```dart
-// Factura (Invoice)
-class Factura {
+// Product (Producto)
+class Product {
   final String id;
-  final String proveedorId;
-  final String proveedorNombre;
-  final String numeroFactura;
-  final double importe;
-  final String moneda; // 'USD'
-  final DateTime fechaEmision;
-  final DateTime fechaVencimiento;
-  final int diasParaPago;
-  final double porcentajeDPP;
-  final double montoDPP; // Amount saved with DPP
-  final double montoConDPP; // Final amount with DPP applied
-  final String esquema; // 'pull' | 'push'
-  final String estado; // 'pendiente' | 'pagada' | 'vencida' | 'cancelada'
-  final String? notaCreditoId;
-  final DateTime? fechaPago;
+  final String code; // Barcode or QR code (unique identifier)
+  final String name;
+  final String category; // 'Bebidas', 'Snacks', 'Panadería', etc.
+  final double price;
+  final int stock;
+  final String? imageUrl; // Optional - URL to assets/images/products/
+  final String codeType; // 'barcode' | 'qr'
+  final String? description;
+  final String? brand;
+  final String unit; // 'pza', 'kg', 'lt', 'paq'
 }
 
-// Proveedor (Supplier)
-class Proveedor {
+// SaleItem (Item en venta)
+class SaleItem {
   final String id;
-  final String nombre;
-  final String rfc;
-  final String esquemaActivo; // 'pull' | 'push'
-  final int diasPago; // Standard payment days
-  final bool dppPermitido;
-  final double porcentajeDPPBase;
-  final int diasGraciaDPP;
-  final String contacto;
-  final String email;
-  final String estado; // 'activo' | 'inactivo'
+  final String productId;
+  final Product product;
+  int quantity;
+  double get subtotal => product.price * quantity;
 }
 
-// Pago (Payment)
-class Pago {
+// Sale (Venta completada)
+class Sale {
   final String id;
-  final List<String> facturaIds;
-  final double montoTotal;
-  final double ahorroGenerado;
-  final DateTime fechaPropuesta;
-  final DateTime? fechaEjecucion;
-  final String estado; // 'propuesto' | 'aprobado' | 'ejecutado' | 'rechazado'
-  final String tipo; // 'optimizado' | 'normal'
+  final DateTime date;
+  final List<SaleItem> items;
+  final double subtotal;
+  final double tax; // 16% IVA in Mexico
+  final double total;
+  final String cashier; // Nombre del cajero (simulado)
+  final String status; // 'completed' | 'cancelled'
+  final int itemCount; // Total items in sale
 }
 
-// Validacion (Validation)
-class Validacion {
-  final String id;
-  final String tipo; // 'nota_credito' | 'estado_pago' | 'condicion_comercial'
-  final String facturaId;
-  final String descripcion;
-  final String estado; // 'pendiente' | 'aprobado' | 'rechazado'
-  final DateTime fecha;
-  final String? motivo;
-}
-
-// NotaCredito (Credit Note)
-class NotaCredito {
-  final String id;
-  final String facturaId;
-  final double monto;
-  final String motivo;
-  final String estado; // 'pendiente' | 'aplicada' | 'rechazada'
-  final DateTime fecha;
+// ScanResult (Resultado de escaneo)
+class ScanResult {
+  final String code;
+  final String codeType; // 'barcode' | 'qr'
+  final DateTime timestamp;
+  final Product? product; // null si no se encuentra
 }
 ```
 
-### Sample Supplier Names (Fictional)
+### Sample Product Categories & Examples
 ```
-- Nexus Industries
-- Atlas Logistics
-- Vertex Solutions
-- Meridian Corp
-- Pinnacle Supply
-- Horizon Tech
-- Summit Materials
-- Vanguard Services
-- Quantum Exports
-- Sterling Partners
-- Apex Trading
-- Nova Distribution
+Bebidas (15-18):
+- Coca-Cola 600ml (barcode: 7501234567890)
+- Agua Ciel 1.5L (barcode: 7501055300014)
+- Modelo Especial 355ml (barcode: 7506105603595)
+- Jugo Del Valle Naranja 1L (barcode: 7501055301813)
+
+Snacks (10-12):
+- Sabritas Adobadas 45g (barcode: 7501001102012)
+- Cheetos Flamin' Hot (barcode: 7501011112223)
+- Choco Krispis (barcode: 7501008400212)
+
+Panadería (8-10):
+- Pan Blanco Bimbo (barcode: 7501000111111)
+- Donas Bimbo Glaseadas (barcode: 7501000123456)
+- Gansito Marinela (barcode: 7501234512345)
+
+Lácteos (8-10):
+- Leche Alpura Entera 1L (barcode: 7500435001533)
+- Yogurt Danone Fresa (barcode: 7501055355811)
+- Queso Oaxaca Lala (barcode: 7501055350106)
+
+Electrónica (4-6):
+- Pilas Duracell AA (4 pack) (barcode: 0416628302419)
+- Cable USB-C 1m (barcode: 1234567890123)
+- Audífonos Bluetooth (QR: QR-AUDIO-001)
 ```
 
 ## Project Structure
@@ -230,11 +224,11 @@ class NotaCredito {
 lib/
 ├── main.dart                    # App entry, MultiProvider setup
 ├── data/                        # Mock/hardcoded data
-│   └── mock_data.dart           # Central data hub (all mock data)
+│   └── mock_data.dart           # Central data hub (products, sales, etc.)
 ├── functions/                   # Pure utility functions
-│   ├── date_format.dart         # "3 de enero del 2026" formatting
-│   ├── money_format.dart        # Currency formatting "$ 22,780.00 USD"
-│   ├── percentage_format.dart   # Percentage formatting "4.00 %"
+│   ├── date_format.dart         # "3 de febrero del 2026" formatting
+│   ├── date_time_format.dart    # Full datetime formatting
+│   ├── money_format.dart        # Currency formatting "$ 15.00 USD"
 │   └── ...other utilities
 ├── helpers/                     # Shared utilities and constants
 │   ├── constants.dart           # Breakpoints (mobileSize = 768), routes
@@ -242,56 +236,51 @@ lib/
 │   └── ...other helpers
 ├── internationalization/        # i18n with intl package (Spanish)
 ├── models/                      # Dart models
-│   ├── factura.dart
-│   ├── proveedor.dart
-│   ├── pago.dart
-│   ├── validacion.dart
-│   ├── nota_credito.dart
+│   ├── product.dart
+│   ├── sale_item.dart
+│   ├── sale.dart
+│   ├── scan_result.dart
 │   └── models.dart              # Barrel file
 ├── pages/                       # Full-page widgets
 │   ├── main_container/          # Main layout with sidebar/navbar + header
 │   │   └── main_container_page.dart
-│   ├── dashboard/               # Dashboard Financiero
-│   │   ├── dashboard_page.dart
+│   ├── scanner/                 # Lector de Códigos (LANDING)
+│   │   ├── scanner_page.dart
 │   │   └── widgets/
-│   │       ├── kpi_cards.dart
-│   │       ├── savings_chart.dart
-│   │       ├── invoices_by_status_chart.dart
-│   │       └── alerts_widget.dart
-│   ├── facturas/                # Gestión de Facturas
-│   │   ├── facturas_page.dart
+│   │       ├── camera_simulator.dart
+│   │       ├── scan_button.dart
+│   │       ├── code_type_selector.dart
+│   │       ├── manual_input.dart
+│   │       ├── last_scanned_cards.dart
+│   │       └── sale_summary_widget.dart
+│   ├── current_sale/            # Venta Actual (PlutoGrid)
+│   │   ├── current_sale_page.dart
 │   │   └── widgets/
-│   │       ├── factura_form.dart
-│   │       ├── factura_pluto_grid.dart
-│   │       └── factura_mobile_card.dart
-│   ├── optimizacion/            # Optimización de Pagos
-│   │   ├── optimizacion_page.dart
+│   │       ├── sale_items_grid.dart (PlutoGrid desktop)
+│   │       ├── sale_items_list.dart (Mobile cards)
+│   │       ├── sale_totals.dart
+│   │       └── sale_actions.dart
+│   ├── inventory/               # Gestión de Inventario
+│   │   ├── inventory_page.dart
 │   │   └── widgets/
-│   │       ├── invoice_selector.dart
-│   │       ├── optimization_summary.dart
-│   │       └── payment_actions.dart
-│   ├── simulador/               # Simulador de Escenarios
-│   │   ├── simulador_page.dart
+│   │       ├── product_grid.dart (PlutoGrid desktop)
+│   │       ├── product_cards.dart (Mobile)
+│   │       ├── product_form.dart
+│   │       └── stock_alerts.dart
+│   ├── sales_history/           # Historial de Ventas
+│   │   ├── sales_history_page.dart
 │   │   └── widgets/
-│   │       ├── scenario_controls.dart
-│   │       └── impact_preview.dart
-│   ├── validaciones/            # Validación y Control
-│   │   ├── validaciones_page.dart
+│   │       ├── sales_pluto_grid.dart
+│   │       ├── sale_detail_dialog.dart
+│   │       └── sales_filters.dart
+│   ├── reports/                 # Reportes y Estadísticas
+│   │   ├── reports_page.dart
 │   │   └── widgets/
-│   │       ├── validacion_pluto_grid.dart
-│   │       └── credit_note_form.dart
-│   ├── proveedores/             # Gestión de Proveedores
-│   │   ├── proveedores_page.dart
-│   │   └── widgets/
-│   │       ├── proveedor_form.dart
-│   │       └── proveedor_pluto_grid.dart
-│   ├── reportes/                # Reportes y Ahorro
-│   │   ├── reportes_page.dart
-│   │   └── widgets/
-│   │       ├── savings_by_period_chart.dart
-│   │       ├── savings_by_supplier_chart.dart
-│   │       └── monthly_comparison_chart.dart
-│   ├── configuracion/           # Configuración del Ejercicio
+│   │       ├── sales_by_category_chart.dart
+│   │       ├── daily_sales_chart.dart
+│   │       ├── top_products_chart.dart
+│   │       └── kpi_cards.dart
+│   ├── configuracion/           # Configuración del Sistema
 │   │   ├── configuracion_page.dart
 │   │   └── widgets/
 │   └── page_not_found/          # 404 fallback
@@ -299,10 +288,10 @@ lib/
 ├── providers/                   # ChangeNotifier providers
 │   ├── navigation_provider.dart
 │   ├── theme_provider.dart
-│   ├── factura_provider.dart
-│   ├── proveedor_provider.dart
-│   ├── pago_provider.dart
-│   └── validacion_provider.dart
+│   ├── scanner_provider.dart
+│   ├── cart_provider.dart
+│   ├── inventory_provider.dart
+│   └── sales_history_provider.dart
 ├── router/                      # GoRouter configuration
 │   └── router.dart
 ├── theme/                       # Theme definitions
@@ -319,23 +308,28 @@ lib/
     │   └── ai_assistant_dialog.dart
     ├── kpi_card.dart
     ├── status_badge.dart
+    ├── product_card.dart
     └── charts/
         ├── line_chart_widget.dart
         ├── pie_chart_widget.dart
-        ├── bar_chart_widget.dart
-        └── donut_chart_widget.dart
+        └── bar_chart_widget.dart
 ```
 
 ## Critical Dependencies & Integration Points
 
 ### UI Libraries
 - **pluto_grid: ^8.0.0**: Data tables for desktop with `PlutoLazyPagination` (15 rows per page)
-- **syncfusion_flutter_charts: ^latest**: Professional charts for dashboard and reports (line, pie, bar, donut, area)
+- **fl_chart: ^0.69.0**: Charts for reports (line, pie, bar)
 - **google_fonts: ^6.2.1**: Typography via Poppins font
 - **provider: ^6.1.1**: State management
 - **go_router: ^14.6.2**: Navigation and routing
 - **shared_preferences: ^2.2.2**: Theme mode persistence only
 - **url_launcher: ^6.2.0**: For opening https://cbluna.com/ in same window
+
+### Scanning & Image
+- **image_picker: ^1.1.2**: For image upload from gallery (mobile web)
+- **google_mlkit_barcode_scanning: ^0.12.0**: ML Kit for barcode/QR detection from uploaded images
+- **flutter_animate: ^4.2.0**: Animations for scanning feedback
 
 ### Demo-Specific
 - **No external services**: All third-party services removed
@@ -349,11 +343,26 @@ lib/
   - Pass `rows: []` to PlutoGrid (empty) - data loaded via `fetch` callback
   - Add `ValueKey` with `themeMode` to force rebuild on theme change
 - **Date Format**: Spanish locale
-  - **Full DateTime**: "3 de enero del 2026 a las 13:30"
-  - **Date only**: "3 de enero del 2026"
-- **Money Format**: `$ 22,780.00 USD` (explicit currency symbol and code)
-- **Percentage Format**: `4.00 %` (with space before %)
+  - **Full DateTime**: "3 de febrero del 2026 a las 13:30"
+  - **Date only**: "3 de febrero del 2026"
+- **Money Format**: `$ 15.00 USD` (explicit currency symbol and code)
 - **Exit Button**: "Salir de la Demo" - Redirects to https://cbluna.com/ in same window
+
+### Scanning Strategy (Hybrid Approach)
+**Desktop (Chrome/Edge):**
+- Simulated scanning with animated camera interface
+- Product selector dropdown for demo purposes
+- Manual code input field
+- "Scan" button triggers simulated detection
+- Visual feedback: scanning animation (2-3 seconds) → product found card → add to cart
+
+**Mobile Web (Smartphone browsers):**
+- Same simulation as desktop
+- **PLUS**: Image upload button (`image_picker`)
+- User can upload photo of barcode/QR from gallery
+- ML Kit processes image and extracts code
+- Matching product added to cart
+- Fallback: manual code input if detection fails
 
 ## Important Conventions
 
@@ -379,167 +388,139 @@ lib/
 # Clean & prepare
 flutter clean && flutter pub get
 
-# Windows debug/release
-flutter run -d windows
-flutter build windows --release
+# Web deployment (ALWAYS use this)
+flutter run -d chrome
 
-# Web deployment
+# Web build for production
 flutter build web --release
 # Output: build/web/
 
-# Mobile builds
+# Mobile builds (optional)
 flutter build apk --release      # Android
 flutter build ios --release      # iOS
 ```
 
 ## Pages Overview
 
-### 1. Dashboard Financiero (`/`)
-**Purpose**: Executive overview of financial operations
+### 1. Lector de Códigos (`/` - Landing Page)
+**Purpose**: Main scanning interface - the heart of the POS system
 
-**KPIs**:
-| KPI | Icon | Color |
-|-----|------|-------|
-| Total Facturas del Ejercicio | `Icons.receipt_long` | Primary |
-| Ahorro Generado | `Icons.savings` | Success (green) |
-| Pagos Ejecutados | `Icons.check_circle` | Success |
-| Pagos Pendientes | `Icons.pending` | Warning |
-| Ahorro Perdido (Oportunidad) | `Icons.trending_down` | Error |
+**Desktop Layout:**
+- Code type selector (Barcode | QR) with toggle buttons
+- Camera simulator window (animated GIF/Lottie showing scanning action)
+- Large "Escanear Producto" button
+- Manual code input field (for keyboard entry)
+- "Últimos 3 escaneados" section with dismissible product cards
+- Running total display
+- "Ver ticket completo" button linking to Venta Actual
 
-**Charts** (Syncfusion):
-- Line chart: Savings trend over time
-- Donut chart: Invoices by status
-- Bar chart: Savings vs losses by month
+**Mobile Layout:**
+- Simplified vertical layout
+- Camera simulator full-width
+- Scan button + Upload photo button (image_picker)
+- Manual input
+- Last 3 products in cards below
+- Sticky bottom bar with total + "Ver ticket" button
 
-**Widgets**:
-- Alert widget: Invoices expiring DPP soon (<7 days)
-- Quick summary of active fiscal year
+**Interactions:**
+- Scan triggers 2-3 second animation
+- Product found shows toast/snackbar + card appears
+- Product automatically added to cart (CartProvider)
+- Duplicate scans increment quantity
+- Sound/haptic feedback on successful scan
 
-### 2. Gestión de Facturas (`/facturas`)
-**Purpose**: Primary input management - invoice CRUD
+### 2. Venta Actual (`/venta-actual`)
+**Purpose**: Current cart/ticket management
 
-**Table Columns** (PlutoGrid):
-| Column | Description |
-|--------|-------------|
-| ID ARXIS | Internal ID |
-| Proveedor | Supplier name with avatar |
-| Factura | Invoice number |
-| Importe | Amount with currency |
-| Días Aplicar Pago | Days to payment |
-| %DPP | Early payment discount % |
-| $DPP | Discount amount |
-| $ Pronto Pago | Final amount with DPP |
-| Esquema | Pull/Push badge |
-| Estado | Status badge |
-| Acciones | Edit/Delete/View |
-
-**Features**:
-- Create new invoice
-- Edit existing
-- Delete (with confirmation)
-- Filter by status, supplier, scheme
-- Search by invoice number
-- "Opportunity" column showing potential savings
-
-### 3. Optimización de Pagos (`/optimizacion`)
-**Purpose**: Core service feature - payment optimization
-
-**Components**:
-- Invoice selector with checkboxes
-- Real-time savings counter (animated)
-- Comparison view: Normal payment vs Optimized payment
-- Apply Pull/Push/DPP options
-- Summary panel:
-  - Selected invoices count
-  - Total amount
-  - Total savings
-  - Final payment amount
+**Desktop (PlutoGrid):**
+- Columns: Producto | Código | Precio Unit. | Cantidad | Subtotal | [Acciones]
+- Editable quantity field
+- Delete button per row
+- Bottom summary panel:
+  - Subtotal
+  - IVA (16%)
+  - Total
 - Action buttons:
-  - "Proponer Pago" (primary)
-  - "Ejecutar Pago" (demo - shows success message)
+  - "← Seguir Escaneando" (back to scanner)
+  - "🗑️ Vaciar Ticket" (clear all, with confirmation)
+  - "✅ Finalizar Venta" (complete sale, show receipt)
 
-### 4. Simulador de Escenarios (`/simulador`)
-**Purpose**: Interactive what-if analysis (wow factor)
+**Mobile:**
+- Card list with swipe-to-delete
+- Quantity steppers (+/-)
+- Sticky bottom summary
+- Same action buttons
 
-**Controls**:
-- Slider: DPP percentage (0-10%)
-- Slider: Payment days (1-90)
-- Dropdown: Select suppliers
-- Toggle: Pull/Push scheme
-- Date picker: Simulation date
+### 3. Inventario (`/inventario`)
+**Purpose**: Product catalog management
 
-**Impact Preview**:
-- Real-time calculation as user moves sliders
-- Before/After comparison
-- Animated savings counter
-- Visual graph of impact
+**Desktop (PlutoGrid):**
+- Columns: Código | Producto | Categoría | Precio | Stock | Estado | [Acciones]
+- Filters: Category dropdown, search bar, stock status
+- "Agregar Producto" button (opens form dialog)
+- Edit/View buttons per row
+- Stock status badges: OK (green) | Bajo (amber) | Agotado (red)
 
-### 5. Validación y Control (`/validaciones`)
-**Purpose**: Financial control and verification
+**Mobile:**
+- Product cards grid (2 columns)
+- Filters at top
+- FAB for add new product
 
-**Tabs**:
-1. Notas de Crédito
-2. Estados de Pago
-3. Condiciones Comerciales
+**Stock Alerts Section:**
+- Separate widget showing products with low stock (<10 units)
+- Red/amber badges
+- Quick actions to reorder (simulated)
 
-**Status Badges**:
-- Pendiente (amber)
-- Aprobado (green)
-- Rechazado (red)
+### 4. Historial de Ventas (`/historial`)
+**Purpose**: Completed sales tracking
 
-**Actions**:
-- Approve/Reject validations (simulated)
-- View details
-- Add comments
+**Desktop (PlutoGrid):**
+- Columns: # Ticket | Fecha | Hora | # Productos | Subtotal | IVA | Total | Cajero | [Acciones]
+- Date range picker for filtering
+- Export buttons (PDF/Excel - simulated)
+- View details button opens dialog with full receipt
 
-### 6. Gestión de Proveedores (`/proveedores`)
-**Purpose**: Supplier agreement management
+**Mobile:**
+- Sale cards with summary info
+- Tap to expand full details
+- Date filter at top
 
-**Table Columns**:
-| Column | Description |
-|--------|-------------|
-| Proveedor | Name with avatar |
-| RFC | Tax ID |
-| Esquema | Pull/Push active |
-| Días Pago | Standard payment days |
-| DPP Permitido | Yes/No badge |
-| % DPP Base | Base discount % |
-| Contacto | Contact person |
-| Estado | Active/Inactive |
-| Acciones | Edit/View |
+### 5. Reportes y Estadísticas (`/reportes`)
+**Purpose**: Sales analytics and insights
 
-**Features**:
-- View supplier details
-- Edit agreement terms (simulated)
-- Filter by scheme, DPP status
+**KPI Cards** (top row):
+- Ventas del Día: $X,XXX.XX USD
+- Productos Vendidos: XXX unidades
+- Ticket Promedio: $XXX.XX USD
+- Categoría Top: [Nombre]
 
-### 7. Reportes y Ahorro (`/reportes`)
-**Purpose**: Business value demonstration
+**Charts (FL Chart):**
+- Line chart: Ventas por día (last 30 days)
+- Pie chart: Ventas por categoría
+- Bar chart: Top 10 productos más vendidos
+- Horizontal bar: Ventas por hora del día
 
-**Charts** (Syncfusion):
-- Savings by period (line/area chart)
-- Savings by supplier (horizontal bar)
-- Monthly comparison (grouped bar)
-- Opportunity loss analysis (donut)
+**Filters:**
+- Date range selector
+- Category filter
+- Export buttons
 
-**Filters**:
-- Date range picker
-- Supplier multiselect
-- Scheme filter
+### 6. Configuración (`/configuracion`)
+**Purpose**: System settings
 
-**Export** (simulated):
-- "Exportar PDF" button (shows success message)
-- "Exportar Excel" button (shows success message)
-
-### 8. Configuración (`/configuracion`)
-**Purpose**: Fiscal year and system parameters
-
-**Settings** (read-only or simulated edit):
-- Active fiscal year: 2026
-- Currency: USD
-- Default DPP percentage
-- Payment day thresholds
-- Notification preferences (visual only)
+**Sections:**
+- General:
+  - Store name (read-only: "CBLuna Demo Store")
+  - Currency: USD
+  - Tax rate: 16.00% (IVA)
+- Receipt:
+  - Print after sale: Toggle
+  - Include logo: Toggle
+  - Footer message: Text field
+- Scanner:
+  - Auto-add to cart: Toggle
+  - Beep on scan: Toggle
+  - Vibrate on scan (mobile): Toggle
 
 ## PlutoGrid Design Standards
 
@@ -579,19 +560,16 @@ configuration: PlutoGridConfiguration(
 ```dart
 renderer: (ctx) {
   final amount = ctx.cell.value as double;
-  final isPositive = amount >= 0;
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     decoration: BoxDecoration(
-      color: isPositive 
-          ? theme.success.withOpacity(0.1) 
-          : theme.error.withOpacity(0.1),
+      color: theme.success.withOpacity(0.1),
       borderRadius: BorderRadius.circular(8),
     ),
     child: Text(
       '\$ ${amount.toStringAsFixed(2)} USD',
       style: TextStyle(
-        color: isPositive ? theme.success : theme.error,
+        color: theme.success,
         fontWeight: FontWeight.w600,
       ),
     ),
@@ -599,27 +577,35 @@ renderer: (ctx) {
 }
 ```
 
-### Scheme Badge Renderer (Pull/Push)
+### Stock Status Badge Renderer
 ```dart
 renderer: (ctx) {
-  final scheme = ctx.cell.value as String;
-  final isPull = scheme.toLowerCase() == 'pull';
+  final stock = ctx.cell.value as int;
+  Color color;
+  String label;
+  
+  if (stock > 10) {
+    color = theme.success;
+    label = 'OK';
+  } else if (stock > 0) {
+    color = theme.warning;
+    label = 'Bajo';
+  } else {
+    color = theme.error;
+    label = 'Agotado';
+  }
+  
   return Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     decoration: BoxDecoration(
-      color: isPull 
-          ? theme.secondary.withOpacity(0.15) 
-          : theme.primary.withOpacity(0.15),
+      color: color.withOpacity(0.15),
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(
-        color: isPull ? theme.secondary : theme.primary,
-        width: 1,
-      ),
+      border: Border.all(color: color, width: 1),
     ),
     child: Text(
-      isPull ? 'PULL NC-Pago' : 'PUSH NC-Pago',
+      label,
       style: TextStyle(
-        color: isPull ? theme.secondary : theme.primary,
+        color: color,
         fontWeight: FontWeight.w600,
         fontSize: 12,
       ),
@@ -629,17 +615,18 @@ renderer: (ctx) {
 ```
 
 ## Quick Links
-- **Demo Purpose**: Showcase CBLuna's payment optimization capabilities
-- **Business Context**: Enterprise financial operations and supplier management
-- **Design System**: Professional blue/green palette with enterprise aesthetic
-- **Key Features**: DPP optimization, Pull/Push schemes, savings analysis, supplier management
-- **Target Audience**: CFOs, Finance Directors, Treasury Managers evaluating payment solutions
+- **Demo Purpose**: Showcase CBLuna's POS and barcode/QR scanning capabilities
+- **Business Context**: Modern retail store/supermarket operations
+- **Design System**: Professional blue/green palette with clean, modern aesthetic
+- **Key Features**: Barcode/QR scanning, inventory management, sales tracking, real-time analytics
+- **Target Audience**: Retail managers, store owners, IT directors evaluating POS solutions
 - **Main Site**: https://cbluna.com/ (exit button destination)
 
 ---
 
 ## 🚀 PLAN DE ACCIÓN POR FASES
 
+### FASE 1: Fundamentos y Configuración Base
 ### FASE 1: Fundamentos y Configuración Base
 **Objetivo**: Establecer la estructura del proyecto y configuración inicial
 
@@ -648,9 +635,9 @@ renderer: (ctx) {
 | 1.1 | Actualizar `pubspec.yaml` con dependencias correctas | `pubspec.yaml` |
 | 1.2 | Crear sistema de temas (Light/Dark) | `lib/theme/theme.dart` |
 | 1.3 | Crear constantes y helpers | `lib/helpers/constants.dart`, `globals.dart` |
-| 1.4 | Crear funciones utilitarias | `lib/functions/` (date, money, percentage) |
-| 1.5 | Crear modelos de datos | `lib/models/` (todos los modelos) |
-| 1.6 | Crear mock data completo | `lib/data/mock_data.dart` |
+| 1.4 | Crear funciones utilitarias | `lib/functions/` (date, money) |
+| 1.5 | Crear modelos de datos | `lib/models/` (Product, SaleItem, Sale, ScanResult) |
+| 1.6 | Crear mock data completo (50-60 productos) | `lib/data/mock_data.dart` |
 
 ### FASE 2: Providers y Estado
 **Objetivo**: Implementar la gestión de estado
@@ -659,10 +646,10 @@ renderer: (ctx) {
 |------|-------------|----------|
 | 2.1 | NavigationProvider | `lib/providers/navigation_provider.dart` |
 | 2.2 | ThemeProvider (con persistencia) | `lib/providers/theme_provider.dart` |
-| 2.3 | FacturaProvider (CRUD) | `lib/providers/factura_provider.dart` |
-| 2.4 | ProveedorProvider | `lib/providers/proveedor_provider.dart` |
-| 2.5 | PagoProvider | `lib/providers/pago_provider.dart` |
-| 2.6 | ValidacionProvider | `lib/providers/validacion_provider.dart` |
+| 2.3 | ScannerProvider (escaneo y últimos productos) | `lib/providers/scanner_provider.dart` |
+| 2.4 | CartProvider (venta actual) | `lib/providers/cart_provider.dart` |
+| 2.5 | InventoryProvider (catálogo CRUD) | `lib/providers/inventory_provider.dart` |
+| 2.6 | SalesHistoryProvider (ventas completadas) | `lib/providers/sales_history_provider.dart` |
 
 ### FASE 3: Infraestructura de UI
 **Objetivo**: Crear componentes globales reutilizables
@@ -677,93 +664,83 @@ renderer: (ctx) {
 | 3.6 | AI Assistant Dialog (simulado) | `lib/widgets/chatbot/` |
 | 3.7 | KPI Card widget | `lib/widgets/kpi_card.dart` |
 | 3.8 | Status Badge widget | `lib/widgets/status_badge.dart` |
-| 3.9 | Main.dart con MultiProvider | `lib/main.dart` |
+| 3.9 | Product Card widget | `lib/widgets/product_card.dart` |
+| 3.10 | Main.dart con MultiProvider | `lib/main.dart` |
 
-### FASE 4: Dashboard Financiero
-**Objetivo**: Página de inicio con KPIs y gráficos
-
-| Paso | Descripción | Archivos |
-|------|-------------|----------|
-| 4.1 | Dashboard page base | `lib/pages/dashboard/dashboard_page.dart` |
-| 4.2 | KPI Cards section | `lib/pages/dashboard/widgets/kpi_cards.dart` |
-| 4.3 | Savings chart (Syncfusion line) | `lib/pages/dashboard/widgets/savings_chart.dart` |
-| 4.4 | Invoices by status (donut) | `lib/pages/dashboard/widgets/invoices_status_chart.dart` |
-| 4.5 | Alerts widget | `lib/pages/dashboard/widgets/alerts_widget.dart` |
-
-### FASE 5: Gestión de Facturas
-**Objetivo**: CRUD completo de facturas
+### FASE 4: Lector de Códigos (Landing Page)
+**Objetivo**: Página principal de escaneo - corazón del sistema
 
 | Paso | Descripción | Archivos |
 |------|-------------|----------|
-| 5.1 | Facturas page base | `lib/pages/facturas/facturas_page.dart` |
-| 5.2 | PlutoGrid table (desktop) | `lib/pages/facturas/widgets/factura_pluto_grid.dart` |
-| 5.3 | Mobile cards | `lib/pages/facturas/widgets/factura_mobile_card.dart` |
-| 5.4 | Factura form (create/edit) | `lib/pages/facturas/widgets/factura_form.dart` |
+| 4.1 | Scanner page base | `lib/pages/scanner/scanner_page.dart` |
+| 4.2 | Camera simulator widget | `lib/pages/scanner/widgets/camera_simulator.dart` |
+| 4.3 | Scan button + animations | `lib/pages/scanner/widgets/scan_button.dart` |
+| 4.4 | Code type selector (Barcode/QR) | `lib/pages/scanner/widgets/code_type_selector.dart` |
+| 4.5 | Manual input field | `lib/pages/scanner/widgets/manual_input.dart` |
+| 4.6 | Last scanned cards (últimos 3) | `lib/pages/scanner/widgets/last_scanned_cards.dart` |
+| 4.7 | Sale summary widget (total + button) | `lib/pages/scanner/widgets/sale_summary_widget.dart` |
 
-### FASE 6: Optimización de Pagos
-**Objetivo**: Core feature - selección y optimización
-
-| Paso | Descripción | Archivos |
-|------|-------------|----------|
-| 6.1 | Optimización page base | `lib/pages/optimizacion/optimizacion_page.dart` |
-| 6.2 | Invoice selector | `lib/pages/optimizacion/widgets/invoice_selector.dart` |
-| 6.3 | Optimization summary | `lib/pages/optimizacion/widgets/optimization_summary.dart` |
-| 6.4 | Payment actions | `lib/pages/optimizacion/widgets/payment_actions.dart` |
-
-### FASE 7: Simulador de Escenarios
-**Objetivo**: Feature interactivo "wow factor"
+### FASE 5: Venta Actual (Ticket)
+**Objetivo**: Gestión del carrito/ticket actual
 
 | Paso | Descripción | Archivos |
 |------|-------------|----------|
-| 7.1 | Simulador page base | `lib/pages/simulador/simulador_page.dart` |
-| 7.2 | Scenario controls (sliders) | `lib/pages/simulador/widgets/scenario_controls.dart` |
-| 7.3 | Impact preview (real-time) | `lib/pages/simulador/widgets/impact_preview.dart` |
+| 5.1 | Current Sale page base | `lib/pages/current_sale/current_sale_page.dart` |
+| 5.2 | Sale items PlutoGrid (desktop) | `lib/pages/current_sale/widgets/sale_items_grid.dart` |
+| 5.3 | Sale items list (mobile cards) | `lib/pages/current_sale/widgets/sale_items_list.dart` |
+| 5.4 | Sale totals widget | `lib/pages/current_sale/widgets/sale_totals.dart` |
+| 5.5 | Sale actions (vaciar, finalizar) | `lib/pages/current_sale/widgets/sale_actions.dart` |
 
-### FASE 8: Validaciones y Control
-**Objetivo**: Gestión de validaciones y notas de crédito
-
-| Paso | Descripción | Archivos |
-|------|-------------|----------|
-| 8.1 | Validaciones page base | `lib/pages/validaciones/validaciones_page.dart` |
-| 8.2 | Validacion PlutoGrid | `lib/pages/validaciones/widgets/validacion_pluto_grid.dart` |
-| 8.3 | Credit note form | `lib/pages/validaciones/widgets/credit_note_form.dart` |
-
-### FASE 9: Gestión de Proveedores
-**Objetivo**: CRUD de proveedores y acuerdos
+### FASE 6: Inventario
+**Objetivo**: Gestión de catálogo de productos
 
 | Paso | Descripción | Archivos |
 |------|-------------|----------|
-| 9.1 | Proveedores page base | `lib/pages/proveedores/proveedores_page.dart` |
-| 9.2 | Proveedor PlutoGrid | `lib/pages/proveedores/widgets/proveedor_pluto_grid.dart` |
-| 9.3 | Proveedor form | `lib/pages/proveedores/widgets/proveedor_form.dart` |
+| 6.1 | Inventory page base | `lib/pages/inventory/inventory_page.dart` |
+| 6.2 | Product PlutoGrid (desktop) | `lib/pages/inventory/widgets/product_grid.dart` |
+| 6.3 | Product cards (mobile) | `lib/pages/inventory/widgets/product_cards.dart` |
+| 6.4 | Product form (crear/editar) | `lib/pages/inventory/widgets/product_form.dart` |
+| 6.5 | Stock alerts widget | `lib/pages/inventory/widgets/stock_alerts.dart` |
 
-### FASE 10: Reportes y Ahorro
-**Objetivo**: Analytics y visualización de valor
-
-| Paso | Descripción | Archivos |
-|------|-------------|----------|
-| 10.1 | Reportes page base | `lib/pages/reportes/reportes_page.dart` |
-| 10.2 | Savings by period chart | `lib/pages/reportes/widgets/savings_by_period_chart.dart` |
-| 10.3 | Savings by supplier chart | `lib/pages/reportes/widgets/savings_by_supplier_chart.dart` |
-| 10.4 | Monthly comparison chart | `lib/pages/reportes/widgets/monthly_comparison_chart.dart` |
-
-### FASE 11: Configuración
-**Objetivo**: Parámetros del ejercicio fiscal
+### FASE 7: Historial de Ventas
+**Objetivo**: Consulta de ventas completadas
 
 | Paso | Descripción | Archivos |
 |------|-------------|----------|
-| 11.1 | Configuración page | `lib/pages/configuracion/configuracion_page.dart` |
+| 7.1 | Sales History page base | `lib/pages/sales_history/sales_history_page.dart` |
+| 7.2 | Sales PlutoGrid | `lib/pages/sales_history/widgets/sales_pluto_grid.dart` |
+| 7.3 | Sale detail dialog | `lib/pages/sales_history/widgets/sale_detail_dialog.dart` |
+| 7.4 | Sales filters (fecha, cajero) | `lib/pages/sales_history/widgets/sales_filters.dart` |
 
-### FASE 12: Pulido Final
+### FASE 8: Reportes y Estadísticas
+**Objetivo**: Analytics y visualización
+
+| Paso | Descripción | Archivos |
+|------|-------------|----------|
+| 8.1 | Reports page base | `lib/pages/reports/reports_page.dart` |
+| 8.2 | KPI Cards section | `lib/pages/reports/widgets/kpi_cards.dart` |
+| 8.3 | Sales by category chart (FL Chart) | `lib/pages/reports/widgets/sales_by_category_chart.dart` |
+| 8.4 | Daily sales chart (line) | `lib/pages/reports/widgets/daily_sales_chart.dart` |
+| 8.5 | Top products chart (bar) | `lib/pages/reports/widgets/top_products_chart.dart` |
+
+### FASE 9: Configuración
+**Objetivo**: Parámetros del sistema
+
+| Paso | Descripción | Archivos |
+|------|-------------|----------|
+| 9.1 | Configuración page | `lib/pages/configuracion/configuracion_page.dart` |
+
+### FASE 10: Pulido Final
 **Objetivo**: Refinamiento y testing
 
 | Paso | Descripción |
 |------|-------------|
-| 12.1 | Page Not Found (404) |
-| 12.2 | Responsive testing (desktop/mobile) |
-| 12.3 | Theme toggle testing (light/dark) |
-| 12.4 | CRUD operations testing |
-| 12.5 | Build web y Windows |
+| 10.1 | Page Not Found (404) |
+| 10.2 | Responsive testing (desktop/mobile) |
+| 10.3 | Theme toggle testing (light/dark) |
+| 10.4 | Scanning flow testing (simulated + upload) |
+| 10.5 | CRUD operations testing (products, sales) |
+| 10.6 | Build web production |
 
 ---
 
@@ -773,15 +750,36 @@ renderer: (ctx) {
 |------|--------|-----------------|-----------|
 | 1 | Fundamentos | 10-12 | 🔴 Crítica |
 | 2 | Providers | 6 | 🔴 Crítica |
-| 3 | UI Infrastructure | 10-12 | 🔴 Crítica |
-| 4 | Dashboard | 5 | 🟠 Alta |
-| 5 | Facturas | 4 | 🟠 Alta |
-| 6 | Optimización | 4 | 🟠 Alta |
-| 7 | Simulador | 3 | 🟡 Media |
-| 8 | Validaciones | 3 | 🟡 Media |
-| 9 | Proveedores | 3 | 🟡 Media |
-| 10 | Reportes | 4 | 🟡 Media |
-| 11 | Configuración | 1 | 🟢 Baja |
-| 12 | Pulido | - | 🟢 Baja |
+| 3 | UI Infrastructure | 10-11 | 🔴 Crítica |
+| 4 | Lector (Landing) | 7 | 🟠 Alta |
+| 5 | Venta Actual | 5 | 🟠 Alta |
+| 6 | Inventario | 5 | 🟠 Alta |
+| 7 | Historial | 4 | 🟡 Media |
+| 8 | Reportes | 5 | 🟡 Media |
+| 9 | Configuración | 1 | 🟢 Baja |
+| 10 | Pulido | - | 🟢 Baja |
 
 **Total estimado**: ~55-60 archivos nuevos/modificados
+
+---
+
+## Flujo de Usuario Completo (Demo Guiada)
+
+1. **Inicio** → Usuario entra al sistema, ve simulador de cámara activo
+2. **Escaneo simulado** → Selecciona tipo (Barcode/QR), hace clic en "Escanear"
+3. **Animación** → Loading 2-3 seg → "¡Producto detectado!"
+4. **Feedback visual** → Card con producto aparece en "Últimos 3"
+5. **Auto-agregado** → Producto se suma automáticamente a Venta Actual
+6. **Contador actualizado** → Total y cantidad de items actualizados
+7. **Continuar escaneando** → Usuario puede escanear más productos sin cambiar de pantalla
+8. **Ver ticket** → Botón "Ver ticket completo" → Navega a Venta Actual (PlutoGrid)
+9. **Editar cantidades** → En PlutoGrid puede editar/eliminar items
+10. **Finalizar venta** → Botón "Finalizar Venta" → Muestra resumen → Venta guardada en Historial
+11. **Nuevo ciclo** → Usuario regresa al Lector para nueva venta
+
+### Puntos Clave de Experiencia
+- **Sin rupturas mentales**: Escanear NO cambia de pantalla
+- **PlutoGrid solo en ticket**: No en la pantalla principal
+- **Mobile friendly**: Upload foto + simulación
+- **Feedback inmediato**: Animaciones, sonidos, notificaciones
+- **Datos realistas**: 50+ productos mexicanos reales

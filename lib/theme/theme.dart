@@ -1,291 +1,414 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import 'package:nethive_neo/helpers/globals.dart';
-import 'package:nethive_neo/main.dart';
+/// Sistema de temas para Demo POS con Lector de Códigos
+/// Tema corporativo profesional con modo claro/oscuro
+class AppTheme {
+  // ========================================================================
+  // LIGHT MODE COLORS
+  // ========================================================================
+  
+  static const Color _lightPrimary = Color(0xFF1E3A8A); // Deep corporate blue
+  static const Color _lightPrimaryHover = Color(0xFF2749A6);
+  static const Color _lightSecondary = Color(0xFF10B981); // Emerald green
+  static const Color _lightSecondaryHover = Color(0xFF059669);
+  static const Color _lightAccent = Color(0xFF3B82F6); // Bright blue
+  static const Color _lightSuccess = Color(0xFF10B981); // Green
+  static const Color _lightWarning = Color(0xFFF59E0B); // Amber
+  static const Color _lightError = Color(0xFFEF4444); // Red
+  static const Color _lightBackground = Color(0xFFF8FAFC); // Light gray
+  static const Color _lightSurface = Color(0xFFFFFFFF); // White
+  static const Color _lightBorder = Color(0xFFE5E7EB); // Light border
+  static const Color _lightTextPrimary = Color(0xFF0F172A); // Dark blue-gray
+  static const Color _lightTextSecondary = Color(0xFF475569); // Medium gray
+  static const Color _lightTextDisabled = Color(0xFF94A3B8); // Light gray
 
-const kThemeModeKey = '__theme_mode__';
+  // ========================================================================
+  // DARK MODE COLORS
+  // ========================================================================
+  
+  static const Color _darkPrimary = Color(0xFF3B82F6); // Bright blue
+  static const Color _darkPrimaryHover = Color(0xFF60A5FA);
+  static const Color _darkSecondary = Color(0xFF34D399); // Light emerald
+  static const Color _darkSecondaryHover = Color(0xFF10B981);
+  static const Color _darkAccent = Color(0xFF60A5FA); // Light blue
+  static const Color _darkSuccess = Color(0xFF34D399);
+  static const Color _darkWarning = Color(0xFFFBBF24);
+  static const Color _darkError = Color(0xFFF87171);
+  static const Color _darkBackground = Color(0xFF0F172A); // Deep dark blue
+  static const Color _darkSurface = Color(0xFF1E293B); // Slate
+  static const Color _darkBorder = Color(0xFF334155); // Dark border
+  static const Color _darkTextPrimary = Color(0xFFF1F5F9); // Off-white
+  static const Color _darkTextSecondary = Color(0xFF94A3B8); // Light gray
+  static const Color _darkTextDisabled = Color(0xFF64748B); // Muted gray
 
-void setDarkModeSetting(BuildContext context, ThemeMode themeMode) =>
-    MyApp.of(context).setThemeMode(themeMode);
+  // ========================================================================
+  // EXTENSION METHODS
+  // ========================================================================
 
-abstract class AppTheme {
-  static ThemeMode get themeMode {
-    final darkMode = prefs.getBool(kThemeModeKey);
-    return darkMode == null
-        ? ThemeMode.light
-        : darkMode
-            ? ThemeMode.dark
-            : ThemeMode.light;
+  /// Extensión para acceder a colores personalizados desde el contexto
+  static AppThemeExtension of(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return brightness == Brightness.light
+        ? lightThemeExtension
+        : darkThemeExtension;
   }
 
-  static LightModeTheme lightTheme = LightModeTheme();
-  static DarkModeTheme darkTheme = DarkModeTheme();
+  // ========================================================================
+  // LIGHT THEME
+  // ========================================================================
 
-  static void saveThemeMode(ThemeMode mode) => mode == ThemeMode.system
-      ? prefs.remove(kThemeModeKey)
-      : prefs.setBool(kThemeModeKey, mode == ThemeMode.dark);
+  static ThemeData get lightTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      
+      // Color scheme
+      colorScheme: const ColorScheme.light(
+        primary: _lightPrimary,
+        secondary: _lightSecondary,
+        surface: _lightSurface,
+        error: _lightError,
+        onPrimary: Colors.white,
+        onSecondary: Colors.white,
+        onSurface: _lightTextPrimary,
+        onError: Colors.white,
+      ),
 
-  static AppTheme of(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? darkTheme : lightTheme;
+      // Background
+      scaffoldBackgroundColor: _lightBackground,
 
-  abstract Color primaryColor;
-  abstract Color secondaryColor;
-  abstract Color tertiaryColor;
-  abstract Color alternate;
-  abstract Color primaryBackground;
-  abstract Color secondaryBackground;
-  abstract Color tertiaryBackground;
-  abstract Color transparentBackground;
-  abstract Color primaryText;
-  abstract Color secondaryText;
-  abstract Color tertiaryText;
-  abstract Color hintText;
-  abstract Color error;
-  abstract Color warning;
-  abstract Color success;
-  abstract Color formBackground;
+      // AppBar
+      appBarTheme: const AppBarTheme(
+        backgroundColor: _lightSurface,
+        foregroundColor: _lightTextPrimary,
+        elevation: 0,
+        centerTitle: false,
+        iconTheme: IconThemeData(color: _lightTextPrimary),
+      ),
 
-  String get title1Family => typography.title1Family;
-  TextStyle get title1 => typography.title1;
-  String get title2Family => typography.title2Family;
-  TextStyle get title2 => typography.title2;
-  String get title3Family => typography.title3Family;
-  TextStyle get title3 => typography.title3;
-  String get subtitle1Family => typography.subtitle1Family;
-  TextStyle get subtitle1 => typography.subtitle1;
-  String get subtitle2Family => typography.subtitle2Family;
-  TextStyle get subtitle2 => typography.subtitle2;
-  String get bodyText1Family => typography.bodyText1Family;
-  TextStyle get bodyText1 => typography.bodyText1;
-  String get bodyText2Family => typography.bodyText2Family;
-  TextStyle get bodyText2 => typography.bodyText2;
-  String get bodyText3Family => typography.bodyText3Family;
-  TextStyle get bodyText3 => typography.bodyText3;
-  String get plutoDataTextFamily => typography.plutoDataTextFamily;
-  TextStyle get plutoDataText => typography.plutoDataText;
-  String get copyRightTextFamily => typography.copyRightTextFamily;
-  TextStyle get copyRightText => typography.copyRightText;
+      // Card
+      cardTheme: CardTheme(
+        color: _lightSurface,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: _lightBorder, width: 1),
+        ),
+        shadowColor: _lightTextPrimary.withOpacity(0.05),
+      ),
 
-  Typography get typography => ThemeTypography(this);
+      // Elevated Button
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _lightPrimary,
+          foregroundColor: Colors.white,
+          elevation: 2,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      ),
+
+      // Outlined Button
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: _lightPrimary,
+          side: const BorderSide(color: _lightPrimary, width: 1.5),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      ),
+
+      // Text Button
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: _lightPrimary,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        ),
+      ),
+
+      // Input Decoration
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: _lightSurface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _lightBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _lightBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _lightPrimary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _lightError, width: 1),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      ),
+
+      // Divider
+      dividerTheme: const DividerThemeData(
+        color: _lightBorder,
+        thickness: 1,
+        space: 1,
+      ),
+
+      // Extensions
+      extensions: [lightThemeExtension],
+    );
+  }
+
+  // ========================================================================
+  // DARK THEME
+  // ========================================================================
+
+  static ThemeData get darkTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      
+      // Color scheme
+      colorScheme: const ColorScheme.dark(
+        primary: _darkPrimary,
+        secondary: _darkSecondary,
+        surface: _darkSurface,
+        error: _darkError,
+        onPrimary: Colors.white,
+        onSecondary: Colors.white,
+        onSurface: _darkTextPrimary,
+        onError: Colors.white,
+      ),
+
+      // Background
+      scaffoldBackgroundColor: _darkBackground,
+
+      // AppBar
+      appBarTheme: const AppBarTheme(
+        backgroundColor: _darkSurface,
+        foregroundColor: _darkTextPrimary,
+        elevation: 0,
+        centerTitle: false,
+        iconTheme: IconThemeData(color: _darkTextPrimary),
+      ),
+
+      // Card
+      cardTheme: CardTheme(
+        color: _darkSurface,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: _darkBorder, width: 1),
+        ),
+        shadowColor: Colors.black.withOpacity(0.3),
+      ),
+
+      // Elevated Button
+      elevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _darkPrimary,
+          foregroundColor: Colors.white,
+          elevation: 2,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      ),
+
+      // Outlined Button
+      outlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: _darkPrimary,
+          side: const BorderSide(color: _darkPrimary, width: 1.5),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+      ),
+
+      // Text Button
+      textButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: _darkPrimary,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        ),
+      ),
+
+      // Input Decoration
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: _darkSurface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _darkBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _darkBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _darkPrimary, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _darkError, width: 1),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      ),
+
+      // Divider
+      dividerTheme: const DividerThemeData(
+        color: _darkBorder,
+        thickness: 1,
+        space: 1,
+      ),
+
+      // Extensions
+      extensions: [darkThemeExtension],
+    );
+  }
+
+  // ========================================================================
+  // THEME EXTENSIONS (Colores personalizados)
+  // ========================================================================
+
+  static const AppThemeExtension lightThemeExtension = AppThemeExtension(
+    primary: _lightPrimary,
+    primaryHover: _lightPrimaryHover,
+    secondary: _lightSecondary,
+    secondaryHover: _lightSecondaryHover,
+    accent: _lightAccent,
+    success: _lightSuccess,
+    warning: _lightWarning,
+    error: _lightError,
+    background: _lightBackground,
+    surface: _lightSurface,
+    border: _lightBorder,
+    textPrimary: _lightTextPrimary,
+    textSecondary: _lightTextSecondary,
+    textDisabled: _lightTextDisabled,
+  );
+
+  static const AppThemeExtension darkThemeExtension = AppThemeExtension(
+    primary: _darkPrimary,
+    primaryHover: _darkPrimaryHover,
+    secondary: _darkSecondary,
+    secondaryHover: _darkSecondaryHover,
+    accent: _darkAccent,
+    success: _darkSuccess,
+    warning: _darkWarning,
+    error: _darkError,
+    background: _darkBackground,
+    surface: _darkSurface,
+    border: _darkBorder,
+    textPrimary: _darkTextPrimary,
+    textSecondary: _darkTextSecondary,
+    textDisabled: _darkTextDisabled,
+  );
 }
 
-class LightModeTheme extends AppTheme {
-  @override
-  Color primaryColor = const Color(0xFF2563EB); // Azul corporativo
-  @override
-  Color secondaryColor = const Color(0xFF1E293B); // Azul oscuro
-  @override
-  Color tertiaryColor = const Color(0xFF10B981); // Verde success
-  @override
-  Color alternate = const Color(0xFFF59E0B); // Ámbar warning
-  @override
-  Color primaryBackground = const Color(0xFFF8FAFC); // Fondo claro
-  @override
-  Color secondaryBackground = const Color(0xFFFFFFFF); // Tarjetas blancas
-  @override
-  Color tertiaryBackground = const Color(0xFFF1F5F9); // Hover
-  @override
-  Color transparentBackground = const Color(0xFF64748B).withOpacity(.1);
-  @override
-  Color primaryText = const Color(0xFF1E293B); // Texto principal
-  @override
-  Color secondaryText = const Color(0xFF64748B); // Texto secundario
-  @override
-  Color tertiaryText = const Color(0xFF94A3B8); // Texto terciario
-  @override
-  Color hintText = const Color(0xFF94A3B8); // Placeholders
-  @override
-  Color error = const Color(0xFFEF4444); // Rojo error
-  @override
-  Color warning = const Color(0xFFF59E0B); // Ámbar warning
-  @override
-  Color success = const Color(0xFF10B981); // Verde success
-  @override
-  Color formBackground = const Color(0xFF2563EB).withOpacity(.05);
-}
+// ========================================================================
+// THEME EXTENSION CLASS
+// ========================================================================
 
-class DarkModeTheme extends AppTheme {
-  @override
-  Color primaryColor = const Color(0xFF3B82F6); // Azul más claro para dark
-  @override
-  Color secondaryColor = const Color(0xFF0F172A); // Azul muy oscuro
-  @override
-  Color tertiaryColor = const Color(0xFF10B981); // Verde success
-  @override
-  Color alternate = const Color(0xFFF59E0B); // Ámbar warning
-  @override
-  Color primaryBackground = const Color(0xFF0F172A); // Fondo oscuro
-  @override
-  Color secondaryBackground = const Color(0xFF1E293B); // Tarjetas oscuras
-  @override
-  Color tertiaryBackground = const Color(0xFF334155); // Hover oscuro
-  @override
-  Color transparentBackground = const Color(0xFF64748B).withOpacity(.2);
-  @override
-  Color primaryText = const Color(0xFFF8FAFC); // Texto claro
-  @override
-  Color secondaryText = const Color(0xFFCBD5E1); // Texto secundario claro
-  @override
-  Color tertiaryText = const Color(0xFF94A3B8); // Texto terciario
-  @override
-  Color hintText = const Color(0xFF64748B); // Placeholders oscuros
-  @override
-  Color error = const Color(0xFFEF4444); // Rojo error
-  @override
-  Color warning = const Color(0xFFF59E0B); // Ámbar warning
-  @override
-  Color success = const Color(0xFF10B981); // Verde success
-  @override
-  Color formBackground = const Color(0xFF3B82F6).withOpacity(.1);
-}
+class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
+  final Color primary;
+  final Color primaryHover;
+  final Color secondary;
+  final Color secondaryHover;
+  final Color accent;
+  final Color success;
+  final Color warning;
+  final Color error;
+  final Color background;
+  final Color surface;
+  final Color border;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textDisabled;
 
-extension TextStyleHelper on TextStyle {
-  TextStyle override({
-    required String fontFamily,
-    Color? color,
-    double? fontSize,
-    FontWeight? fontWeight,
-    FontStyle? fontStyle,
-    double? letterSpacing,
-    bool useGoogleFonts = true,
-    TextDecoration? decoration,
-    TextDecorationStyle? decorationStyle,
-    double? lineHeight,
-  }) =>
-      useGoogleFonts
-          ? GoogleFonts.getFont(
-              fontFamily,
-              color: color ?? this.color,
-              fontSize: fontSize ?? this.fontSize,
-              fontWeight: fontWeight ?? this.fontWeight,
-              fontStyle: fontStyle ?? this.fontStyle,
-              letterSpacing: letterSpacing ?? this.letterSpacing,
-              decoration: decoration,
-              decorationStyle: decorationStyle,
-              height: lineHeight,
-            )
-          : copyWith(
-              fontFamily: fontFamily,
-              color: color,
-              fontSize: fontSize,
-              fontWeight: fontWeight,
-              letterSpacing: letterSpacing,
-              fontStyle: fontStyle,
-              decoration: decoration,
-              decorationStyle: decorationStyle,
-              height: lineHeight,
-            );
-}
-
-abstract class Typography {
-  String get title1Family;
-  TextStyle get title1;
-  String get title2Family;
-  TextStyle get title2;
-  String get title3Family;
-  TextStyle get title3;
-  String get subtitle1Family;
-  TextStyle get subtitle1;
-  String get subtitle2Family;
-  TextStyle get subtitle2;
-  String get bodyText1Family;
-  TextStyle get bodyText1;
-  String get bodyText2Family;
-  TextStyle get bodyText2;
-  String get bodyText3Family;
-  TextStyle get bodyText3;
-  String get plutoDataTextFamily;
-  TextStyle get plutoDataText;
-  String get copyRightTextFamily;
-  TextStyle get copyRightText;
-}
-
-class ThemeTypography extends Typography {
-  ThemeTypography(this.theme);
-
-  final AppTheme theme;
+  const AppThemeExtension({
+    required this.primary,
+    required this.primaryHover,
+    required this.secondary,
+    required this.secondaryHover,
+    required this.accent,
+    required this.success,
+    required this.warning,
+    required this.error,
+    required this.background,
+    required this.surface,
+    required this.border,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textDisabled,
+  });
 
   @override
-  String get title1Family => 'Poppins';
-  @override
-  TextStyle get title1 => GoogleFonts.poppins(
-        fontSize: 70,
-        color: theme.primaryText,
-        fontWeight: FontWeight.bold,
-      );
-  @override
-  String get title2Family => 'Poppins';
-  @override
-  TextStyle get title2 => GoogleFonts.poppins(
-        fontSize: 65,
-        color: theme.primaryText,
-        fontWeight: FontWeight.bold,
-      );
-  @override
-  String get title3Family => 'Poppins';
-  @override
-  TextStyle get title3 => GoogleFonts.poppins(
-        fontSize: 48,
-        color: theme.primaryText,
-        fontWeight: FontWeight.bold,
-      );
+  ThemeExtension<AppThemeExtension> copyWith({
+    Color? primary,
+    Color? primaryHover,
+    Color? secondary,
+    Color? secondaryHover,
+    Color? accent,
+    Color? success,
+    Color? warning,
+    Color? error,
+    Color? background,
+    Color? surface,
+    Color? border,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textDisabled,
+  }) {
+    return AppThemeExtension(
+      primary: primary ?? this.primary,
+      primaryHover: primaryHover ?? this.primaryHover,
+      secondary: secondary ?? this.secondary,
+      secondaryHover: secondaryHover ?? this.secondaryHover,
+      accent: accent ?? this.accent,
+      success: success ?? this.success,
+      warning: warning ?? this.warning,
+      error: error ?? this.error,
+      background: background ?? this.background,
+      surface: surface ?? this.surface,
+      border: border ?? this.border,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textDisabled: textDisabled ?? this.textDisabled,
+    );
+  }
 
   @override
-  String get subtitle1Family => 'Poppins';
-  @override
-  TextStyle get subtitle1 => GoogleFonts.poppins(
-        fontSize: 28,
-        color: theme.primaryText,
-        fontWeight: FontWeight.bold,
-      );
-  @override
-  String get subtitle2Family => 'Poppins';
-  @override
-  TextStyle get subtitle2 => GoogleFonts.poppins(
-        fontSize: 24,
-        color: theme.primaryText,
-        fontWeight: FontWeight.bold,
-      );
-
-  @override
-  String get bodyText1Family => 'Poppins';
-  @override
-  TextStyle get bodyText1 => GoogleFonts.poppins(
-        fontSize: 20,
-        color: theme.primaryText,
-        fontWeight: FontWeight.normal,
-      );
-  @override
-  String get bodyText2Family => 'Poppins';
-  @override
-  TextStyle get bodyText2 => GoogleFonts.poppins(
-        fontSize: 18,
-        color: theme.primaryText,
-        fontWeight: FontWeight.normal,
-      );
-  @override
-  String get bodyText3Family => 'Poppins';
-  @override
-  TextStyle get bodyText3 => GoogleFonts.poppins(
-        fontSize: 14,
-        color: theme.primaryText,
-        fontWeight: FontWeight.normal,
-      );
-  @override
-  String get plutoDataTextFamily => 'Poppins';
-  @override
-  TextStyle get plutoDataText => GoogleFonts.poppins(
-        fontSize: 12,
-        color: theme.primaryText,
-        fontWeight: FontWeight.normal,
-      );
-  @override
-  String get copyRightTextFamily => 'Poppins';
-  @override
-  TextStyle get copyRightText => GoogleFonts.poppins(
-        fontSize: 12,
-        color: theme.primaryText,
-        fontWeight: FontWeight.w600,
-      );
+  ThemeExtension<AppThemeExtension> lerp(
+    ThemeExtension<AppThemeExtension>? other,
+    double t,
+  ) {
+    if (other is! AppThemeExtension) return this;
+    return AppThemeExtension(
+      primary: Color.lerp(primary, other.primary, t)!,
+      primaryHover: Color.lerp(primaryHover, other.primaryHover, t)!,
+      secondary: Color.lerp(secondary, other.secondary, t)!,
+      secondaryHover: Color.lerp(secondaryHover, other.secondaryHover, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      error: Color.lerp(error, other.error, t)!,
+      background: Color.lerp(background, other.background, t)!,
+      surface: Color.lerp(surface, other.surface, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
+      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
+      textDisabled: Color.lerp(textDisabled, other.textDisabled, t)!,
+    );
+  }
 }

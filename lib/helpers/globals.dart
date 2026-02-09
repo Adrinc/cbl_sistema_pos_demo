@@ -1,302 +1,60 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pluto_grid/pluto_grid.dart';
 
-import 'package:nethive_neo/theme/theme.dart';
+/// Variables globales y configuración compartida
+/// Keys globales para navegación y snackbars
 
+// ========================================================================
+// GLOBAL KEYS
+// ========================================================================
+
+/// Key global para mostrar SnackBars desde cualquier parte de la app
 final GlobalKey<ScaffoldMessengerState> snackbarKey =
     GlobalKey<ScaffoldMessengerState>();
 
+/// Key global para navegación
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+// ========================================================================
+// SHARED PREFERENCES
+// ========================================================================
+
+/// Instancia de SharedPreferences (debe inicializarse en main)
 late final SharedPreferences prefs;
 
+/// Inicializar SharedPreferences antes de runApp()
 Future<void> initGlobals() async {
   prefs = await SharedPreferences.getInstance();
 }
 
-PlutoGridScrollbarConfig plutoGridScrollbarConfig(BuildContext context) {
-  return PlutoGridScrollbarConfig(
-    isAlwaysShown: true,
-    scrollbarThickness: 5,
-    hoverWidth: 20,
-    scrollBarColor: AppTheme.of(context).primaryColor,
+// ========================================================================
+// HELPER FUNCTIONS
+// ========================================================================
+
+/// Mostrar SnackBar desde cualquier lugar
+void showSnackBar(String message, {bool isError = false}) {
+  snackbarKey.currentState?.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      backgroundColor: isError ? Colors.red : Colors.green,
+      duration: const Duration(seconds: 3),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+    ),
   );
 }
 
-PlutoGridStyleConfig plutoGridStyleConfig(BuildContext context,
-    {double rowHeight = 50}) {
-  return AppTheme.themeMode == ThemeMode.light
-      ? PlutoGridStyleConfig(
-          menuBackgroundColor: AppTheme.of(context).secondaryColor,
-          gridPopupBorderRadius: BorderRadius.circular(16),
-          enableColumnBorderVertical: false,
-          enableColumnBorderHorizontal: false,
-          enableCellBorderVertical: false,
-          enableCellBorderHorizontal: true,
-          columnTextStyle: AppTheme.of(context).bodyText3.override(
-                fontFamily: AppTheme.of(context).bodyText3Family,
-                color: AppTheme.of(context).primaryColor,
-              ),
-          cellTextStyle: AppTheme.of(context).bodyText3,
-          iconColor: AppTheme.of(context).tertiaryColor,
-          rowColor: Colors.transparent,
-          borderColor: const Color(0xFFF1F4FA),
-          rowHeight: rowHeight,
-          checkedColor: AppTheme.themeMode == ThemeMode.light
-              ? AppTheme.of(context).secondaryColor
-              : const Color(0XFF4B4B4B),
-          enableRowColorAnimation: true,
-          gridBackgroundColor: Colors.transparent,
-          gridBorderColor: Colors.transparent,
-          activatedColor: AppTheme.of(context).primaryBackground,
-          activatedBorderColor: AppTheme.of(context).tertiaryColor,
-        )
-      : PlutoGridStyleConfig.dark(
-          menuBackgroundColor: AppTheme.of(context).secondaryColor,
-          gridPopupBorderRadius: BorderRadius.circular(16),
-          enableColumnBorderVertical: false,
-          enableColumnBorderHorizontal: false,
-          enableCellBorderVertical: false,
-          enableCellBorderHorizontal: true,
-          columnTextStyle: AppTheme.of(context).bodyText3.override(
-                fontFamily: 'Quicksand',
-                color: AppTheme.of(context).alternate,
-              ),
-          cellTextStyle: AppTheme.of(context).bodyText3,
-          iconColor: AppTheme.of(context).tertiaryColor,
-          rowColor: Colors.transparent,
-          borderColor: const Color(0xFFF1F4FA),
-          rowHeight: rowHeight,
-          checkedColor: AppTheme.themeMode == ThemeMode.light
-              ? AppTheme.of(context).secondaryColor
-              : const Color(0XFF4B4B4B),
-          enableRowColorAnimation: true,
-          gridBackgroundColor: Colors.transparent,
-          gridBorderColor: Colors.transparent,
-          activatedColor: AppTheme.of(context).primaryBackground,
-          activatedBorderColor: AppTheme.of(context).tertiaryColor,
-        );
+/// Mostrar SnackBar de éxito
+void showSuccessSnack(String message) {
+  showSnackBar(message, isError: false);
 }
 
-PlutoGridStyleConfig plutoGridBigStyleConfig(BuildContext context) {
-  return AppTheme.themeMode == ThemeMode.light
-      ? PlutoGridStyleConfig(
-          menuBackgroundColor: AppTheme.of(context).secondaryColor,
-          gridPopupBorderRadius: BorderRadius.circular(16),
-          enableColumnBorderVertical: false,
-          enableColumnBorderHorizontal: false,
-          enableCellBorderVertical: false,
-          enableCellBorderHorizontal: true,
-          columnTextStyle: AppTheme.of(context).bodyText3.override(
-                fontFamily: 'Quicksand',
-                color: AppTheme.of(context).hintText,
-              ),
-          cellTextStyle: AppTheme.of(context).bodyText3,
-          iconColor: AppTheme.of(context).tertiaryColor,
-          rowColor: Colors.transparent,
-          borderColor: Colors.transparent,
-          rowHeight: 50,
-          checkedColor: AppTheme.themeMode == ThemeMode.light
-              ? AppTheme.of(context).secondaryColor
-              : const Color(0XFF4B4B4B),
-          enableRowColorAnimation: true,
-          gridBackgroundColor: Colors.transparent,
-          gridBorderColor: Colors.transparent,
-          activatedColor: AppTheme.of(context).primaryBackground,
-          activatedBorderColor: AppTheme.of(context).tertiaryColor,
-          columnHeight: 100,
-          gridBorderRadius: BorderRadius.circular(16),
-        )
-      : PlutoGridStyleConfig.dark(
-          menuBackgroundColor: AppTheme.of(context).secondaryColor,
-          gridPopupBorderRadius: BorderRadius.circular(16),
-          enableColumnBorderVertical: false,
-          enableColumnBorderHorizontal: false,
-          enableCellBorderVertical: false,
-          enableCellBorderHorizontal: true,
-          columnTextStyle: AppTheme.of(context).bodyText3.override(
-                fontFamily: 'Quicksand',
-                color: AppTheme.of(context).alternate,
-              ),
-          cellTextStyle: AppTheme.of(context).bodyText3,
-          iconColor: AppTheme.of(context).tertiaryColor,
-          rowColor: Colors.transparent,
-          borderColor: const Color(0xFFF1F4FA),
-          rowHeight: 50,
-          checkedColor: AppTheme.themeMode == ThemeMode.light
-              ? AppTheme.of(context).secondaryColor
-              : const Color(0XFF4B4B4B),
-          enableRowColorAnimation: true,
-          gridBackgroundColor: Colors.transparent,
-          gridBorderColor: Colors.transparent,
-          activatedColor: AppTheme.of(context).primaryBackground,
-          activatedBorderColor: AppTheme.of(context).tertiaryColor,
-          columnHeight: 100,
-          gridBorderRadius: BorderRadius.circular(16),
-        );
+/// Mostrar SnackBar de error
+void showErrorSnack(String message) {
+  showSnackBar(message, isError: true);
 }
 
-PlutoGridStyleConfig plutoGridDashboardStyleConfig(BuildContext context) {
-  return AppTheme.themeMode == ThemeMode.light
-      ? PlutoGridStyleConfig(
-          menuBackgroundColor: AppTheme.of(context).secondaryColor,
-          gridPopupBorderRadius: BorderRadius.circular(16),
-          enableColumnBorderVertical: false,
-          enableColumnBorderHorizontal: false,
-          enableCellBorderVertical: false,
-          enableCellBorderHorizontal: true,
-          columnTextStyle: AppTheme.of(context).bodyText3.override(
-                fontFamily: 'Quicksand',
-                color: AppTheme.of(context).hintText,
-              ),
-          cellTextStyle: AppTheme.of(context).bodyText3,
-          iconColor: AppTheme.of(context).tertiaryColor,
-          rowColor: Colors.transparent,
-          borderColor: const Color(0xFFF1F4FA),
-          rowHeight: 50,
-          checkedColor: AppTheme.themeMode == ThemeMode.light
-              ? AppTheme.of(context).secondaryColor
-              : const Color(0XFF4B4B4B),
-          enableRowColorAnimation: true,
-          gridBackgroundColor: Colors.transparent,
-          gridBorderColor: Colors.transparent,
-          activatedColor: AppTheme.of(context).primaryBackground,
-          activatedBorderColor: AppTheme.of(context).tertiaryColor,
-        )
-      : PlutoGridStyleConfig.dark(
-          menuBackgroundColor: AppTheme.of(context).secondaryColor,
-          gridPopupBorderRadius: BorderRadius.circular(16),
-          enableColumnBorderVertical: false,
-          enableColumnBorderHorizontal: false,
-          enableCellBorderVertical: false,
-          enableCellBorderHorizontal: true,
-          columnTextStyle: AppTheme.of(context).bodyText3.override(
-                fontFamily: 'Quicksand',
-                color: AppTheme.of(context).alternate,
-              ),
-          cellTextStyle: AppTheme.of(context).bodyText3,
-          iconColor: AppTheme.of(context).tertiaryColor,
-          rowColor: Colors.transparent,
-          borderColor: const Color(0xFFF1F4FA),
-          rowHeight: 50,
-          checkedColor: AppTheme.themeMode == ThemeMode.light
-              ? AppTheme.of(context).secondaryColor
-              : const Color(0XFF4B4B4B),
-          enableRowColorAnimation: true,
-          gridBackgroundColor: Colors.transparent,
-          gridBorderColor: Colors.transparent,
-          activatedColor: AppTheme.of(context).primaryBackground,
-          activatedBorderColor: AppTheme.of(context).tertiaryColor,
-        );
-}
-
-double rowHeight = 60;
-
-PlutoGridStyleConfig plutoGridPopUpStyleConfig(BuildContext context) {
-  return AppTheme.themeMode == ThemeMode.light
-      ? PlutoGridStyleConfig(
-          menuBackgroundColor: AppTheme.of(context).secondaryBackground,
-          gridPopupBorderRadius: BorderRadius.circular(16),
-          //
-          enableColumnBorderVertical: false,
-          columnTextStyle: AppTheme.of(context).bodyText3,
-          iconColor: AppTheme.of(context).tertiaryColor,
-          borderColor: Colors.transparent,
-          //
-          rowHeight: 40,
-          rowColor: Colors.transparent,
-          cellTextStyle: AppTheme.of(context).bodyText3.override(
-                fontFamily: AppTheme.of(context).bodyText3Family,
-                color: AppTheme.of(context).primaryText,
-              ),
-          enableColumnBorderHorizontal: false,
-          enableCellBorderVertical: false,
-          enableCellBorderHorizontal: false,
-          checkedColor: Colors.transparent,
-          enableRowColorAnimation: false,
-          gridBackgroundColor: Colors.transparent,
-          gridBorderColor: Colors.transparent,
-          //
-          activatedColor: AppTheme.of(context).primaryBackground,
-          activatedBorderColor: AppTheme.of(context).tertiaryColor,
-        )
-      : PlutoGridStyleConfig.dark(
-          menuBackgroundColor: Colors.transparent,
-          //
-          enableColumnBorderVertical: false,
-          columnTextStyle: AppTheme.of(context).copyRightText,
-          iconColor: AppTheme.of(context).tertiaryColor,
-          borderColor: Colors.transparent,
-          //
-          rowHeight: 40,
-          rowColor: Colors.transparent,
-          cellTextStyle: AppTheme.of(context).copyRightText,
-          enableColumnBorderHorizontal: false,
-          enableCellBorderVertical: false,
-          enableCellBorderHorizontal: false,
-          checkedColor: Colors.transparent,
-          enableRowColorAnimation: false,
-          gridBackgroundColor: Colors.transparent,
-          gridBorderColor: Colors.transparent,
-          //
-          activatedColor: AppTheme.of(context).primaryBackground,
-          activatedBorderColor: AppTheme.of(context).tertiaryColor,
-        );
-}
-
-PlutoGridStyleConfig plutoGridStyleConfigContentManager(BuildContext context,
-    {double rowHeight = 50}) {
-  return AppTheme.themeMode == ThemeMode.light
-      ? PlutoGridStyleConfig(
-          menuBackgroundColor: AppTheme.of(context).secondaryColor,
-          gridPopupBorderRadius: BorderRadius.circular(16),
-          enableColumnBorderVertical: true,
-          enableColumnBorderHorizontal: true,
-          enableCellBorderVertical: true,
-          enableCellBorderHorizontal: true,
-          columnHeight: 100,
-          columnTextStyle: AppTheme.of(context).bodyText3.override(
-                fontFamily: AppTheme.of(context).bodyText3Family,
-                color: AppTheme.of(context).primaryColor,
-              ),
-          cellTextStyle: AppTheme.of(context).bodyText3,
-          iconColor: AppTheme.of(context).tertiaryColor,
-          rowColor: Colors.transparent,
-          borderColor: const Color(0xFFF1F4FA),
-          rowHeight: rowHeight,
-          checkedColor: AppTheme.themeMode == ThemeMode.light
-              ? AppTheme.of(context).secondaryColor
-              : const Color(0XFF4B4B4B),
-          enableRowColorAnimation: true,
-          gridBackgroundColor: Colors.transparent,
-          gridBorderColor: Colors.transparent,
-          activatedColor: AppTheme.of(context).primaryBackground,
-          activatedBorderColor: AppTheme.of(context).tertiaryColor,
-          gridBorderRadius: BorderRadius.circular(16),
-        )
-      : PlutoGridStyleConfig.dark(
-          menuBackgroundColor: AppTheme.of(context).secondaryColor,
-          gridPopupBorderRadius: BorderRadius.circular(16),
-          enableColumnBorderVertical: true,
-          enableColumnBorderHorizontal: true,
-          enableCellBorderVertical: true,
-          enableCellBorderHorizontal: true,
-          columnHeight: 100,
-          columnTextStyle: AppTheme.of(context).bodyText3.override(
-                fontFamily: 'Quicksand',
-                color: AppTheme.of(context).alternate,
-              ),
-          cellTextStyle: AppTheme.of(context).bodyText3,
-          iconColor: AppTheme.of(context).tertiaryColor,
-          rowColor: Colors.transparent,
-          borderColor: const Color(0xFFF1F4FA),
-          rowHeight: rowHeight,
-          checkedColor: AppTheme.themeMode == ThemeMode.light
-              ? AppTheme.of(context).secondaryColor
-              : const Color(0XFF4B4B4B),
-          enableRowColorAnimation: true,
-          gridBackgroundColor: Colors.transparent,
-          gridBorderColor: Colors.transparent,
-          activatedColor: AppTheme.of(context).primaryBackground,
-          activatedBorderColor: AppTheme.of(context).tertiaryColor,
-        );
-}
+/// Obtener contexto desde el GlobalKey (usar con precaución)
+BuildContext? get globalContext => navigatorKey.currentContext;
