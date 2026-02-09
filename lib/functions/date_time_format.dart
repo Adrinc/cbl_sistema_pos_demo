@@ -1,5 +1,3 @@
-import 'package:intl/intl.dart';
-
 /// Formatea fecha y hora completa en español: "3 de febrero del 2026 a las 13:30"
 /// Para usar en tickets y reportes del sistema POS
 String dateTimeFormat(DateTime? dateTime) {

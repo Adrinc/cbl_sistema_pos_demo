@@ -1,5 +1,3 @@
-import 'package:intl/intl.dart';
-
 /// Formatea fecha en español: "3 de febrero del 2026"
 /// Para usar en el proyecto POS
 String dateFormat(DateTime? date) {

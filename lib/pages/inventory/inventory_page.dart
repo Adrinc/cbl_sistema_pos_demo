@@ -1,44 +1,527 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:lector_codigos_barra_demo/theme/theme.dart';
+import 'package:lector_codigos_barra_demo/providers/providers.dart';
+import 'package:lector_codigos_barra_demo/models/models.dart';
+import 'package:lector_codigos_barra_demo/helpers/constants.dart';
+
+// Widgets
+import 'widgets/product_grid.dart';
+import 'widgets/product_cards.dart';
+import 'widgets/product_form.dart';
+import 'widgets/stock_alerts.dart';
 
 /// Gestión de Inventario (Fase 6)
-class InventoryPage extends StatelessWidget {
+/// Catálogo de productos con búsqueda, filtros y CRUD completo
+class InventoryPage extends StatefulWidget {
   const InventoryPage({super.key});
+
+  @override
+  State<InventoryPage> createState() => _InventoryPageState();
+}
+
+class _InventoryPageState extends State<InventoryPage> {
+  // Controladores
+  final _searchController = TextEditingController();
+
+  // Filtros
+  String? _selectedCategory;
+  String? _selectedStockStatus; // 'all' | 'low' | 'out'
+
+  // Mostrar alertas
+  bool _showAlerts = true;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
+    final inventoryProvider = context.watch<InventoryProvider>();
+    final isMobile = MediaQuery.of(context).size.width < mobileSize;
 
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(32),
+    // Aplicar filtros
+    final filteredProducts = _applyFilters(inventoryProvider.products);
+
+    return Scaffold(
+      backgroundColor: theme.background,
+      body: Column(
+        children: [
+          // Barra de filtros y búsqueda
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: theme.surface,
+              border: Border(
+                bottom: BorderSide(color: theme.border),
+              ),
+            ),
+            child: Column(
+              children: [
+                // Primera fila: búsqueda + botón agregar
+                Row(
+                  children: [
+                    // Campo de búsqueda
+                    Expanded(
+                      child: TextField(
+                        controller: _searchController,
+                        decoration: InputDecoration(
+                          hintText: 'Buscar por código, nombre o marca...',
+                          prefixIcon: Icon(Icons.search, color: theme.primary),
+                          suffixIcon: _searchController.text.isNotEmpty
+                              ? IconButton(
+                                  icon: Icon(Icons.clear, color: theme.textSecondary),
+                                  onPressed: () {
+                                    setState(() {
+                                      _searchController.clear();
+                                    });
+                                  },
+                                )
+                              : null,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                        ),
+                        onChanged: (value) => setState(() {}),
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    // Botón toggle alertas
+                    Tooltip(
+                      message: _showAlerts ? 'Ocultar alertas' : 'Mostrar alertas',
+                      child: IconButton(
+                        onPressed: () {
+                          setState(() => _showAlerts = !_showAlerts);
+                        },
+                        icon: Icon(
+                          _showAlerts
+                              ? Icons.notifications_active_rounded
+                              : Icons.notifications_off_rounded,
+                          color: _showAlerts ? theme.warning : theme.textSecondary,
+                        ),
+                      ),
+                    ),
+
+                    // Botón agregar producto
+                    ElevatedButton.icon(
+                      onPressed: () => _showProductForm(context, null),
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(isMobile ? 'Agregar' : 'Agregar Producto'),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                // Segunda fila: filtros
+                Row(
+                  children: [
+                    // Filtro de categoría
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        value: _selectedCategory,
+                        decoration: InputDecoration(
+                          labelText: 'Categoría',
+                          prefixIcon: Icon(Icons.category_rounded, color: theme.primary),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                        ),
+                        items: [
+                          const DropdownMenuItem(
+                            value: null,
+                            child: Text('Todas las categorías'),
+                          ),
+                          ...ProductCategories.all.map((category) {
+                            return DropdownMenuItem(
+                              value: category,
+                              child: Text(category),
+                            );
+                          }),
+                        ],
+                        onChanged: (value) {
+                          setState(() => _selectedCategory = value);
+                        },
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    // Filtro de estado de stock
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        value: _selectedStockStatus,
+                        decoration: InputDecoration(
+                          labelText: 'Estado de Stock',
+                          prefixIcon: Icon(Icons.inventory_2_outlined, color: theme.warning),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: null,
+                            child: Text('Todos los estados'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'low',
+                            child: Text('Stock bajo'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'out',
+                            child: Text('Agotados'),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          setState(() => _selectedStockStatus = value);
+                        },
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    // Contador de resultados
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.primary.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: theme.primary.withOpacity(0.3)),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.inventory_2_rounded,
+                            color: theme.primary,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${filteredProducts.length}',
+                            style: TextStyle(
+                              color: theme.primary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          // Contenido principal
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Alertas de stock (si están habilitadas)
+                  if (_showAlerts) ...[
+                    const StockAlerts(),
+                    const SizedBox(height: 20),
+                  ],
+
+                  // Grid/Lista de productos
+                  if (filteredProducts.isEmpty)
+                    _buildEmptyState(theme)
+                  else if (isMobile)
+                    SizedBox(
+                      height: MediaQuery.of(context).size.height * 0.7,
+                      child: ProductCards(
+                        products: filteredProducts,
+                        onEdit: (product) => _showProductForm(context, product),
+                        onDelete: (product) => _confirmDelete(context, product),
+                        onTap: (product) => _showProductDetails(context, product),
+                      ),
+                    )
+                  else
+                    ProductGrid(
+                      products: filteredProducts,
+                      onEdit: (product) => _showProductForm(context, product),
+                      onDelete: (product) => _confirmDelete(context, product),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Aplicar filtros a la lista de productos
+  List<Product> _applyFilters(List<Product> products) {
+    var filtered = products;
+
+    // Filtro de búsqueda
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isNotEmpty) {
+      filtered = filtered.where((p) {
+        return p.name.toLowerCase().contains(query) ||
+            p.code.toLowerCase().contains(query) ||
+            (p.brand?.toLowerCase().contains(query) ?? false);
+      }).toList();
+    }
+
+    // Filtro de categoría
+    if (_selectedCategory != null) {
+      filtered = filtered.where((p) => p.category == _selectedCategory).toList();
+    }
+
+    // Filtro de estado de stock
+    if (_selectedStockStatus == 'low') {
+      filtered = filtered.where((p) => p.stock <= 10 && p.stock > 0).toList();
+    } else if (_selectedStockStatus == 'out') {
+      filtered = filtered.where((p) => p.stock == 0).toList();
+    }
+
+    return filtered;
+  }
+
+  /// Estado vacío
+  Widget _buildEmptyState(AppThemeExtension theme) {
+    return Container(
+      padding: const EdgeInsets.all(48),
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.border),
+      ),
+      child: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.inventory_2_rounded,
-              size: 80,
-              color: theme.warning,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Gestión de Inventario',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: theme.textPrimary,
-              ),
+              Icons.search_off_rounded,
+              size: 64,
+              color: theme.textDisabled,
             ),
             const SizedBox(height: 16),
             Text(
-              'Catálogo de productos con PlutoGrid (Fase 6)',
+              'No se encontraron productos',
               style: TextStyle(
-                fontSize: 16,
+                color: theme.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Intenta ajustar los filtros de búsqueda',
+              style: TextStyle(
                 color: theme.textSecondary,
+                fontSize: 14,
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Mostrar formulario de producto (crear/editar)
+  void _showProductForm(BuildContext context, Product? product) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => ProductForm(product: product),
+    );
+
+    if (result == true && mounted) {
+      setState(() {}); // Refrescar vista
+    }
+  }
+
+  /// Confirmar eliminación de producto
+  void _confirmDelete(BuildContext context, Product product) {
+    final theme = AppTheme.of(context);
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: theme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: Row(
+          children: [
+            Icon(Icons.warning_rounded, color: theme.error, size: 28),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Confirmar Eliminación',
+                style: TextStyle(color: theme.textPrimary),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          '¿Estás seguro de que deseas eliminar "${product.name}"?\n\nEsta acción no se puede deshacer.',
+          style: TextStyle(color: theme.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final inventoryProvider = context.read<InventoryProvider>();
+              inventoryProvider.deleteProduct(product.id);
+
+              Navigator.of(context).pop();
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Row(
+                    children: [
+                      Icon(Icons.check_circle_rounded, color: theme.success),
+                      const SizedBox(width: 12),
+                      const Text('Producto eliminado exitosamente'),
+                    ],
+                  ),
+                  backgroundColor: theme.surface,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+
+              setState(() {}); // Refrescar vista
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.error,
+            ),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Mostrar detalles del producto
+  void _showProductDetails(BuildContext context, Product product) {
+    final theme = AppTheme.of(context);
+
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: theme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 500),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Row(
+                  children: [
+                    Icon(
+                      Icons.inventory_2_rounded,
+                      color: theme.primary,
+                      size: 28,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Detalle del Producto',
+                        style: TextStyle(
+                          color: theme.textPrimary,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(Icons.close, color: theme.textSecondary),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+
+                // Contenido
+                _buildDetailRow('Nombre', product.name, theme),
+                if (product.brand != null)
+                  _buildDetailRow('Marca', product.brand!, theme),
+                _buildDetailRow('Código', product.code, theme),
+                _buildDetailRow('Tipo', product.codeType == 'barcode' ? 'Código de Barras' : 'Código QR', theme),
+                _buildDetailRow('Categoría', product.category, theme),
+                _buildDetailRow('Precio', '\$ ${product.price.toStringAsFixed(2)} USD', theme),
+                _buildDetailRow('Stock', '${product.stock} ${product.unit}', theme),
+                if (product.description != null)
+                  _buildDetailRow('Descripción', product.description!, theme),
+
+                const SizedBox(height: 24),
+
+                // Botones
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        _showProductForm(context, product);
+                      },
+                      icon: const Icon(Icons.edit_rounded),
+                      label: const Text('Editar'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Fila de detalle
+  Widget _buildDetailRow(String label, String value, AppThemeExtension theme) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              label,
+              style: TextStyle(
+                color: theme.textSecondary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                color: theme.textPrimary,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
