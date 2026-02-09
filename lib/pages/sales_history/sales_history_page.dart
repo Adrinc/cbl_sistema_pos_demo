@@ -49,10 +49,8 @@ class _SalesHistoryPageState extends State<SalesHistoryPage> {
         .toList()
       ..sort();
 
-    return Scaffold(
-      backgroundColor: theme.background,
-      body: Column(
-        children: [
+    return Column(
+      children: [
           // Filtros
           SalesFilters(
             searchController: _searchController,
@@ -139,7 +137,6 @@ class _SalesHistoryPageState extends State<SalesHistoryPage> {
             ),
           ),
         ],
-      ),
     );
   }
 

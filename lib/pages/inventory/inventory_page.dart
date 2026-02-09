@@ -46,10 +46,8 @@ class _InventoryPageState extends State<InventoryPage> {
     // Aplicar filtros
     final filteredProducts = _applyFilters(inventoryProvider.products);
 
-    return Scaffold(
-      backgroundColor: theme.background,
-      body: Column(
-        children: [
+    return Column(
+      children: [
           // Barra de filtros y búsqueda
           Container(
             padding: const EdgeInsets.all(16),
@@ -261,7 +259,6 @@ class _InventoryPageState extends State<InventoryPage> {
             ),
           ),
         ],
-      ),
     );
   }
 

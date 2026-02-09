@@ -18,11 +18,9 @@ class CurrentSalePage extends StatelessWidget {
     final isMobile = MediaQuery.of(context).size.width <= PosConfig.mobileSize;
     final cartProvider = context.watch<CartProvider>();
 
-    return Scaffold(
-      backgroundColor: theme.background,
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(isMobile ? 16 : 24),
-        child: Column(
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Header
@@ -50,7 +48,6 @@ class CurrentSalePage extends StatelessWidget {
             if (isMobile) const SizedBox(height: 80),
           ],
         ),
-      ),
     );
   }
 

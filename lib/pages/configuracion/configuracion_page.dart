@@ -42,11 +42,9 @@ class _ConfiguracionPageState extends State<ConfiguracionPage> {
     final screenWidth = MediaQuery.of(context).size.width;
     final isMobile = screenWidth < mobileSize;
 
-    return Scaffold(
-      backgroundColor: theme.background,
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(isMobile ? 16 : 24),
-        child: Column(
+    return SingleChildScrollView(
+      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Page Title
@@ -262,7 +260,6 @@ class _ConfiguracionPageState extends State<ConfiguracionPage> {
             const SizedBox(height: 24),
           ],
         ),
-      ),
     );
   }
 

@@ -159,6 +159,8 @@ class MobileNavbar extends StatelessWidget {
       selected: isActive,
       selectedTileColor: theme.primary.withOpacity(0.1),
       onTap: () {
+        final navigationProvider = context.read<NavigationProvider>();
+        navigationProvider.setCurrentRoute(route);
         context.go(route);
         Navigator.of(context).pop(); // Cerrar drawer
       },
