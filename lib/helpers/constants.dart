@@ -48,7 +48,7 @@ class Routes {
   static const String reports = '/reportes';
   
   // Configuración
-  static const String settings = '/configuracion';
+  static const String configuracion = '/configuracion';
   
   // 404
   static const String notFound = '/404';
@@ -169,4 +169,28 @@ class ChartColors {
   static const warning = 0xFFF59E0B;
   static const error = 0xFFEF4444;
   static const success = 0xFF10B981;
+}
+
+// ========================================================================
+// CLASES DE CONFIGURACIÓN AGREGADAS (para compatibilidad con código existente)
+// ========================================================================
+
+/// Configuración del sistema POS
+class PosConfig {
+  static const double taxRate = 0.16;
+  static const String currency = 'USD';
+  static const int lowStockThreshold = 10;
+  static const int mobileSize = 768;
+}
+
+/// Configuración de escaneo
+class ScanningConfig {
+  static const int scanAnimationDuration = 2500;
+  static const int lastScannedCount = 3;
+}
+
+/// Configuración de PlutoGrid
+class PlutoGridConfig {
+  static const int gridPageSize = 15;
+  static const double gridRowHeight = 50.0;
 }

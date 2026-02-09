@@ -1,31 +1,88 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lector_codigos_barra_demo/helpers/constants.dart';
+import 'package:lector_codigos_barra_demo/helpers/globals.dart';
+import 'package:lector_codigos_barra_demo/pages/main_container/main_container_page.dart';
+import 'package:lector_codigos_barra_demo/pages/scanner/scanner_page.dart';
+import 'package:lector_codigos_barra_demo/pages/current_sale/current_sale_page.dart';
+import 'package:lector_codigos_barra_demo/pages/inventory/inventory_page.dart';
+import 'package:lector_codigos_barra_demo/pages/sales_history/sales_history_page.dart';
+import 'package:lector_codigos_barra_demo/pages/reports/reports_page.dart';
+import 'package:lector_codigos_barra_demo/pages/configuracion/configuracion_page.dart';
+import 'package:lector_codigos_barra_demo/pages/page_not_found.dart';
 
-import 'package:nethive_neo/pages/pages.dart';
-import 'package:nethive_neo/services/navigation_service.dart';
-
-/// The route configuration.
+/// Configuración de rutas del sistema POS
 final GoRouter router = GoRouter(
-  debugLogDiagnostics: true,
-  navigatorKey: NavigationService.navigatorKey,
-  initialLocation: '/',
+  debugLogDiagnostics: false,
+  navigatorKey: navigatorKey,
+  initialLocation: Routes.scanner, // Landing page
   errorBuilder: (context, state) => const PageNotFoundPage(),
   routes: <RouteBase>[
-    GoRoute(
-      path: '/',
-      name: 'root',
-      builder: (BuildContext context, GoRouterState state) {
-        // Temporary placeholder - will be replaced with Dashboard Container
-        return Container(
-            color: const Color(0xFF2563EB),
-            width: MediaQuery.of(context).size.width,
-            height: MediaQuery.of(context).size.height,
-            child: const Center(
-                child: Text(
-              'CBLuna Dashboard Demos - Coming Soon',
-              style: TextStyle(color: Colors.white, fontSize: 24),
-            )));
+    ShellRoute(
+      builder: (context, state, child) {
+        return MainContainerPage(child: child);
       },
+      routes: [
+        // Lector de Códigos (Landing)
+        GoRoute(
+          path: Routes.scanner,
+          name: 'scanner',
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const ScannerPage(),
+          ),
+        ),
+
+        // Venta Actual
+        GoRoute(
+          path: Routes.currentSale,
+          name: 'current_sale',
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const CurrentSalePage(),
+          ),
+        ),
+
+        // Inventario
+        GoRoute(
+          path: Routes.inventory,
+          name: 'inventory',
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const InventoryPage(),
+          ),
+        ),
+
+        // Historial de Ventas
+        GoRoute(
+          path: Routes.salesHistory,
+          name: 'sales_history',
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const SalesHistoryPage(),
+          ),
+        ),
+
+        // Reportes
+        GoRoute(
+          path: Routes.reports,
+          name: 'reports',
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const ReportsPage(),
+          ),
+        ),
+
+        // Configuración
+        GoRoute(
+          path: Routes.configuracion,
+          name: 'configuracion',
+          pageBuilder: (context, state) => NoTransitionPage(
+            key: state.pageKey,
+            child: const ConfiguracionPage(),
+          ),
+        ),
+      ],
     ),
   ],
 );

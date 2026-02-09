@@ -87,7 +87,7 @@ class AppTheme {
       ),
 
       // Card
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: _lightSurface,
         elevation: 2,
         shape: RoundedRectangleBorder(
@@ -199,7 +199,7 @@ class AppTheme {
       ),
 
       // Card
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: _darkSurface,
         elevation: 2,
         shape: RoundedRectangleBorder(
@@ -210,7 +210,7 @@ class AppTheme {
       ),
 
       // Elevated Button
-      elevatedButtonThemeData(
+      elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: _darkPrimary,
           foregroundColor: Colors.white,
@@ -223,7 +223,7 @@ class AppTheme {
       ),
 
       // Outlined Button
-      outlinedButtonThemeData(
+      outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: _darkPrimary,
           side: const BorderSide(color: _darkPrimary, width: 1.5),
@@ -235,7 +235,7 @@ class AppTheme {
       ),
 
       // Text Button
-      textButtonThemeData(
+      textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: _darkPrimary,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
