@@ -34,25 +34,25 @@ const String demoDisclaimer = 'Datos simulados - Sin persistencia';
 class Routes {
   // Página principal (Landing)
   static const String scanner = '/';
-  
+
   // Venta actual
   static const String currentSale = '/venta-actual';
-  
+
   // Inventario
   static const String inventory = '/inventario';
-  
+
   // Historial de ventas
   static const String salesHistory = '/historial';
-  
+
   // Reportes
   static const String reports = '/reportes';
-  
+
   // Configuración
   static const String configuracion = '/configuracion';
-  
+
   // 404
   static const String notFound = '/404';
-  
+
   // Salir (redirect externo)
   static const String exit = 'https://cbluna.com/';
 }
@@ -70,7 +70,9 @@ const String currency = 'USD';
 /// Símbolo de moneda
 const String currencySymbol = '\$';
 
-/// Formato completo de moned (ejemplo: "$ 15.00 USD")
+/// Formato completo de moneda (ejemplo: "$ 15,000.00 USD")
+/// Esta función está deprecada, usa moneyFormat de functions/money_format.dart
+@Deprecated('Usa moneyFormat en su lugar')
 String formatCurrency(double amount) =>
     '$currencySymbol ${amount.toStringAsFixed(2)} $currency';
 
@@ -93,7 +95,7 @@ class ProductCategories {
   static const String electronica = 'Electrónica';
   static const String farmacia = 'Farmacia';
   static const String cuidadoPersonal = 'Cuidado Personal';
-  
+
   static const List<String> all = [
     bebidas,
     snacks,
@@ -117,7 +119,7 @@ class ProductUnits {
   static const String paquete = 'paq';
   static const String caja = 'caja';
   static const String unidad = 'u';
-  
+
   static const List<String> all = [
     pieza,
     kilogramo,

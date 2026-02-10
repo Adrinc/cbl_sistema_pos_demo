@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:lector_codigos_barra_demo/theme/theme.dart';
 
-/// Simulador de cámara con animación de escaneo
+/// Simulador de cámara con animación de escaneo y visualización de código
 class CameraSimulator extends StatefulWidget {
   final bool isScanning;
   final String codeType; // 'barcode' | 'qr'
+  final String? lastScannedCode;
 
   const CameraSimulator({
     super.key,
     required this.isScanning,
     this.codeType = 'barcode',
+    this.lastScannedCode,
   });
 
   @override
@@ -49,7 +51,7 @@ class _CameraSimulatorState extends State<CameraSimulator>
     final isMobile = MediaQuery.of(context).size.width <= 768;
 
     return Container(
-      height: isMobile ? 250 : 350,
+      height: isMobile ? 300 : 450,
       decoration: BoxDecoration(
         color: theme.surface,
         borderRadius: BorderRadius.circular(12),
@@ -69,17 +71,20 @@ class _CameraSimulatorState extends State<CameraSimulator>
             // Fondo con patrón de grid
             _buildGridPattern(theme),
 
-            // Icono central
+            // Icono central o barcode
             Center(
-              child: Icon(
-                widget.codeType == 'qr'
-                    ? Icons.qr_code_2_rounded
-                    : Icons.barcode_reader,
-                size: isMobile ? 80 : 120,
-                color: widget.isScanning
-                    ? theme.primary.withValues(alpha: 0.3)
-                    : theme.textDisabled.withValues(alpha: 0.3),
-              ),
+              child: widget.lastScannedCode != null
+                  ? _buildBarcodeDisplay(
+                      theme, widget.codeType, widget.lastScannedCode!)
+                  : Icon(
+                      widget.codeType == 'qr'
+                          ? Icons.qr_code_2_rounded
+                          : Icons.barcode_reader,
+                      size: isMobile ? 80 : 120,
+                      color: widget.isScanning
+                          ? theme.primary.withValues(alpha: 0.3)
+                          : theme.textDisabled.withValues(alpha: 0.3),
+                    ),
             ),
 
             // Línea de escaneo animada
@@ -88,9 +93,8 @@ class _CameraSimulatorState extends State<CameraSimulator>
                 animation: _scanLineAnimation,
                 builder: (context, child) {
                   return Positioned(
-                    top: _scanLineAnimation.value *
-                        (isMobile ? 250 : 350) *
-                        0.8,
+                    top:
+                        _scanLineAnimation.value * (isMobile ? 300 : 450) * 0.8,
                     left: 20,
                     right: 20,
                     child: Container(
@@ -182,10 +186,119 @@ class _CameraSimulatorState extends State<CameraSimulator>
     );
   }
 
+  Widget _buildBarcodeDisplay(
+    AppThemeExtension theme,
+    String codeType,
+    String code,
+  ) {
+    if (codeType == 'qr') {
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // QR Code - Patrón visual realista
+          Container(
+            width: 280,
+            height: 280,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: theme.border,
+                width: 2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: theme.textPrimary.withValues(alpha: 0.15),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: CustomPaint(
+              painter: QRPatternPainter(code),
+              size: const Size(280, 280),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: theme.primary.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              code,
+              style: TextStyle(
+                color: theme.primary,
+                fontSize: 12,
+                fontFamily: 'monospace',
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      );
+    } else {
+      // Barcode - Patrón visual realista
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 320,
+            height: 160,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: theme.border,
+                width: 2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: theme.textPrimary.withValues(alpha: 0.15),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: CustomPaint(
+              painter: BarcodePatternPainter(code),
+              size: const Size(320, 160),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: theme.primary.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              code,
+              style: TextStyle(
+                color: theme.primary,
+                fontSize: 12,
+                fontFamily: 'monospace',
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+  }
+
   Widget _buildFrameCorners(AppThemeExtension theme, bool isMobile) {
     final cornerSize = isMobile ? 40.0 : 60.0;
-    final cornerColor =
-        widget.isScanning ? theme.success : theme.primary.withValues(alpha: 0.5);
+    final cornerColor = widget.isScanning
+        ? theme.success
+        : theme.primary.withValues(alpha: 0.5);
 
     return Stack(
       children: [
@@ -325,4 +438,119 @@ class _GridPatternPainter extends CustomPainter {
   @override
   bool shouldRepaint(_GridPatternPainter oldDelegate) =>
       oldDelegate.color != color;
+}
+
+// Painter para simular un código de barras realista
+class BarcodePatternPainter extends CustomPainter {
+  final String code;
+
+  BarcodePatternPainter(this.code);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.black
+      ..style = PaintingStyle.fill;
+
+    // Utilizar el código para génerar un patrón pseudoaleatorio
+    final codeHash = code.hashCode.abs();
+
+    // Generar barras basadas en el código
+    int barCount = 30;
+    double barWidth = size.width / barCount;
+    double maxHeight = size.height - 10;
+
+    for (int i = 0; i < barCount; i++) {
+      final charCode = (codeHash + i) % 256;
+      final barHeight = (charCode / 255) * maxHeight;
+      final shouldDrawBar = (charCode % 2) == 0;
+
+      if (shouldDrawBar) {
+        final randomFactor =
+            ((code.codeUnitAt(i % code.length) + codeHash) % 100) / 100;
+        final height = barHeight * (0.7 + randomFactor * 0.3);
+
+        canvas.drawRect(
+          Rect.fromLTWH(
+            i * barWidth,
+            (size.height - height) / 2,
+            barWidth - 1,
+            height,
+          ),
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(BarcodePatternPainter oldDelegate) =>
+      oldDelegate.code != code;
+}
+
+// Painter para simular un código QR realista
+class QRPatternPainter extends CustomPainter {
+  final String code;
+
+  QRPatternPainter(this.code);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.black
+      ..style = PaintingStyle.fill;
+
+    final gridSize = 7;
+    final cellSize = size.width / gridSize;
+
+    // Utilizar el código para generar un patrón pseudoaleatorio
+    final codeHash = code.hashCode.abs();
+
+    for (int row = 0; row < gridSize; row++) {
+      for (int col = 0; col < gridSize; col++) {
+        final charIndex = (row * gridSize + col) % code.length;
+        final charCode = code.codeUnitAt(charIndex);
+        final randomValue = (charCode + codeHash + row * col) % 2;
+
+        if (randomValue == 0) {
+          canvas.drawRect(
+            Rect.fromLTWH(
+              col * cellSize,
+              row * cellSize,
+              cellSize - 0.5,
+              cellSize - 0.5,
+            ),
+            paint,
+          );
+        }
+      }
+    }
+
+    // Dibujar módulos de posición (esquinas)
+    final modulePaint = Paint()
+      ..color = Colors.black
+      ..style = PaintingStyle.fill;
+
+    // Esquina superior izquierda
+    for (int i = 0; i <= 2; i++) {
+      canvas.drawRect(
+        Rect.fromLTWH(
+            i * cellSize, i * cellSize, cellSize - 0.5, cellSize - 0.5),
+        modulePaint,
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(i * cellSize, 2 * cellSize - i * cellSize, cellSize - 0.5,
+            cellSize - 0.5),
+        modulePaint,
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(2 * cellSize - i * cellSize, i * cellSize, cellSize - 0.5,
+            cellSize - 0.5),
+        modulePaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(QRPatternPainter oldDelegate) => oldDelegate.code != code;
 }

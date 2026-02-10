@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:lector_codigos_barra_demo/theme/theme.dart';
 import 'package:lector_codigos_barra_demo/providers/providers.dart';
 import 'package:lector_codigos_barra_demo/helpers/constants.dart';
+import 'package:lector_codigos_barra_demo/functions/money_format.dart';
 
 /// Resumen de venta con total y botón para ver ticket
 class SaleSummaryWidget extends StatelessWidget {
@@ -89,7 +90,7 @@ class SaleSummaryWidget extends StatelessWidget {
               ),
             ],
           ),
-          
+
           Divider(height: 24, color: theme.border),
 
           // Items count
@@ -138,7 +139,7 @@ class SaleSummaryWidget extends StatelessWidget {
                 ),
               ),
               Text(
-                formatCurrency(cartProvider.subtotal),
+                moneyFormat(cartProvider.subtotal),
                 style: TextStyle(
                   color: theme.textPrimary,
                   fontSize: 14,
@@ -162,7 +163,7 @@ class SaleSummaryWidget extends StatelessWidget {
                 ),
               ),
               Text(
-                formatCurrency(cartProvider.tax),
+                moneyFormat(cartProvider.tax),
                 style: TextStyle(
                   color: theme.textPrimary,
                   fontSize: 14,
@@ -187,7 +188,7 @@ class SaleSummaryWidget extends StatelessWidget {
                 ),
               ),
               Text(
-                formatCurrency(cartProvider.total),
+                moneyFormat(cartProvider.total),
                 style: TextStyle(
                   color: theme.success,
                   fontSize: 24,
@@ -205,7 +206,9 @@ class SaleSummaryWidget extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: () {
                 context.go(Routes.currentSale);
-                context.read<NavigationProvider>().setCurrentRoute(Routes.currentSale);
+                context
+                    .read<NavigationProvider>()
+                    .setCurrentRoute(Routes.currentSale);
               },
               icon: const Icon(Icons.receipt_long_rounded, size: 20),
               label: const Text('Ver Ticket Completo'),

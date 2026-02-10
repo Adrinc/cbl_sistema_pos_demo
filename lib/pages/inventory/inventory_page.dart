@@ -4,6 +4,7 @@ import 'package:lector_codigos_barra_demo/theme/theme.dart';
 import 'package:lector_codigos_barra_demo/providers/providers.dart';
 import 'package:lector_codigos_barra_demo/models/models.dart';
 import 'package:lector_codigos_barra_demo/helpers/constants.dart';
+import 'package:lector_codigos_barra_demo/functions/money_format.dart';
 
 // Widgets
 import 'widgets/product_grid.dart';
@@ -50,7 +51,7 @@ class _InventoryPageState extends State<InventoryPage> {
       children: [
         // Barra de filtros y búsqueda
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(isMobile ? 12 : 16),
           decoration: BoxDecoration(
             color: theme.surface,
             border: Border(
@@ -59,7 +60,7 @@ class _InventoryPageState extends State<InventoryPage> {
           ),
           child: Column(
             children: [
-              // Primera fila: búsqueda + botón agregar
+              // Primera fila: búsqueda + botones
               Row(
                 children: [
                   // Campo de búsqueda
@@ -67,8 +68,12 @@ class _InventoryPageState extends State<InventoryPage> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: 'Buscar por código, nombre o marca...',
-                        prefixIcon: Icon(Icons.search, color: theme.primary),
+                        hintText: isMobile
+                            ? 'Buscar...'
+                            : 'Buscar por código, nombre o marca...',
+                        hintStyle: TextStyle(fontSize: isMobile ? 13 : 14),
+                        prefixIcon: Icon(Icons.search,
+                            color: theme.primary, size: isMobile ? 20 : 24),
                         suffixIcon: _searchController.text.isNotEmpty
                             ? IconButton(
                                 icon: Icon(Icons.clear,
@@ -80,149 +85,201 @@ class _InventoryPageState extends State<InventoryPage> {
                                 },
                               )
                             : null,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: isMobile ? 12 : 16,
+                          vertical: isMobile ? 12 : 12,
                         ),
                       ),
                       onChanged: (value) => setState(() {}),
                     ),
                   ),
 
-                  const SizedBox(width: 12),
+                  SizedBox(width: isMobile ? 8 : 12),
+
+                  // Botón de filtros (móvil)
+                  if (isMobile)
+                    Stack(
+                      children: [
+                        IconButton(
+                          onPressed: () => _showFiltersModal(context),
+                          icon: const Icon(Icons.filter_list_rounded),
+                          style: IconButton.styleFrom(
+                            backgroundColor: (_selectedCategory != null ||
+                                    _selectedStockStatus != null)
+                                ? theme.primary.withOpacity(0.1)
+                                : Colors.transparent,
+                            foregroundColor: theme.primary,
+                          ),
+                          tooltip: 'Filtros',
+                        ),
+                        if (_selectedCategory != null ||
+                            _selectedStockStatus != null)
+                          Positioned(
+                            right: 8,
+                            top: 8,
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: theme.error,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                ((_selectedCategory != null ? 1 : 0) +
+                                        (_selectedStockStatus != null ? 1 : 0))
+                                    .toString(),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
 
                   // Botón toggle alertas
-                  Tooltip(
-                    message:
-                        _showAlerts ? 'Ocultar alertas' : 'Mostrar alertas',
-                    child: IconButton(
-                      onPressed: () {
-                        setState(() => _showAlerts = !_showAlerts);
-                      },
-                      icon: Icon(
-                        _showAlerts
-                            ? Icons.notifications_active_rounded
-                            : Icons.notifications_off_rounded,
-                        color:
-                            _showAlerts ? theme.warning : theme.textSecondary,
-                      ),
+                  IconButton(
+                    onPressed: () {
+                      setState(() => _showAlerts = !_showAlerts);
+                    },
+                    icon: Icon(
+                      _showAlerts
+                          ? Icons.notifications_active_rounded
+                          : Icons.notifications_off_rounded,
                     ),
+                    style: IconButton.styleFrom(
+                      foregroundColor:
+                          _showAlerts ? theme.warning : theme.textSecondary,
+                    ),
+                    tooltip:
+                        _showAlerts ? 'Ocultar alertas' : 'Mostrar alertas',
                   ),
 
                   // Botón agregar producto
-                  ElevatedButton.icon(
-                    onPressed: () => _showProductForm(context, null),
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(isMobile ? 'Agregar' : 'Agregar Producto'),
-                  ),
+                  if (isMobile)
+                    IconButton(
+                      onPressed: () => _showProductForm(context, null),
+                      icon: const Icon(Icons.add_rounded),
+                      style: IconButton.styleFrom(
+                        backgroundColor: theme.primary,
+                        foregroundColor: Colors.white,
+                      ),
+                      tooltip: 'Agregar Producto',
+                    )
+                  else
+                    ElevatedButton.icon(
+                      onPressed: () => _showProductForm(context, null),
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Agregar Producto'),
+                    ),
                 ],
               ),
 
-              const SizedBox(height: 12),
-
-              // Segunda fila: filtros
-              Row(
-                children: [
-                  // Filtro de categoría
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      value: _selectedCategory,
-                      decoration: InputDecoration(
-                        labelText: 'Categoría',
-                        prefixIcon:
-                            Icon(Icons.category_rounded, color: theme.primary),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                      ),
-                      items: [
-                        const DropdownMenuItem(
-                          value: null,
-                          child: Text('Todas las categorías'),
-                        ),
-                        ...ProductCategories.all.map((category) {
-                          return DropdownMenuItem(
-                            value: category,
-                            child: Text(category),
-                          );
-                        }),
-                      ],
-                      onChanged: (value) {
-                        setState(() => _selectedCategory = value);
-                      },
-                    ),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  // Filtro de estado de stock
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      value: _selectedStockStatus,
-                      decoration: InputDecoration(
-                        labelText: 'Estado de Stock',
-                        prefixIcon: Icon(Icons.inventory_2_outlined,
-                            color: theme.warning),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                      ),
-                      items: const [
-                        DropdownMenuItem(
-                          value: null,
-                          child: Text('Todos los estados'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'low',
-                          child: Text('Stock bajo'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'out',
-                          child: Text('Agotados'),
-                        ),
-                      ],
-                      onChanged: (value) {
-                        setState(() => _selectedStockStatus = value);
-                      },
-                    ),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  // Contador de resultados
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: theme.primary.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: theme.primary.withOpacity(0.3)),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.inventory_2_rounded,
-                          color: theme.primary,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${filteredProducts.length}',
-                          style: TextStyle(
-                            color: theme.primary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
+              // Segunda fila: filtros (solo desktop)
+              if (!isMobile)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Row(
+                    children: [
+                      // Filtro de categoría
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          value: _selectedCategory,
+                          decoration: InputDecoration(
+                            labelText: 'Categoría',
+                            prefixIcon: Icon(Icons.category_rounded,
+                                color: theme.primary),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
                           ),
+                          items: [
+                            const DropdownMenuItem(
+                              value: null,
+                              child: Text('Todas las categorías'),
+                            ),
+                            ...ProductCategories.all.map((category) {
+                              return DropdownMenuItem(
+                                value: category,
+                                child: Text(category),
+                              );
+                            }),
+                          ],
+                          onChanged: (value) {
+                            setState(() => _selectedCategory = value);
+                          },
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 12),
+                      // Filtro de estado de stock
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          value: _selectedStockStatus,
+                          decoration: InputDecoration(
+                            labelText: 'Estado de Stock',
+                            prefixIcon: Icon(Icons.inventory_2_outlined,
+                                color: theme.warning),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: null,
+                              child: Text('Todos los estados'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'low',
+                              child: Text('Stock bajo'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'out',
+                              child: Text('Agotados'),
+                            ),
+                          ],
+                          onChanged: (value) {
+                            setState(() => _selectedStockStatus = value);
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      // Contador de resultados
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.primary.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                          border:
+                              Border.all(color: theme.primary.withOpacity(0.3)),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.inventory_2_rounded,
+                              color: theme.primary,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '${filteredProducts.length}',
+                              style: TextStyle(
+                                color: theme.primary,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
             ],
           ),
         ),
@@ -232,14 +289,14 @@ class _InventoryPageState extends State<InventoryPage> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               return SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(isMobile ? 12 : 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Alertas de stock (si están habilitadas)
                     if (_showAlerts) ...[
                       const StockAlerts(),
-                      const SizedBox(height: 20),
+                      SizedBox(height: isMobile ? 8 : 20),
                     ],
 
                     // Grid/Lista de productos
@@ -247,7 +304,9 @@ class _InventoryPageState extends State<InventoryPage> {
                       _buildEmptyState(theme)
                     else if (isMobile)
                       SizedBox(
-                        height: constraints.maxHeight - 32,
+                        height: _showAlerts
+                            ? constraints.maxHeight - 24
+                            : constraints.maxHeight - 24,
                         child: ProductCards(
                           products: filteredProducts,
                           onEdit: (product) =>
@@ -278,6 +337,177 @@ class _InventoryPageState extends State<InventoryPage> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Mostrar modal de filtros (móvil)
+  void _showFiltersModal(BuildContext context) {
+    final theme = AppTheme.of(context);
+    final inventoryProvider = context.read<InventoryProvider>();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: BoxDecoration(
+          color: theme.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        padding: EdgeInsets.only(
+          top: 20,
+          left: 20,
+          right: 20,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            Row(
+              children: [
+                Icon(Icons.filter_list_rounded, color: theme.primary, size: 24),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Filtros de Búsqueda',
+                    style: TextStyle(
+                      color: theme.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: Icon(Icons.close, color: theme.textSecondary),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            // Filtro de categoría
+            DropdownButtonFormField<String>(
+              value: _selectedCategory,
+              decoration: InputDecoration(
+                labelText: 'Categoría',
+                prefixIcon: Icon(Icons.category_rounded, color: theme.primary),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+              ),
+              items: [
+                const DropdownMenuItem(
+                  value: null,
+                  child: Text('Todas las categorías'),
+                ),
+                ...ProductCategories.all.map((category) {
+                  return DropdownMenuItem(
+                    value: category,
+                    child: Text(category),
+                  );
+                }),
+              ],
+              onChanged: (value) {
+                setState(() => _selectedCategory = value);
+              },
+            ),
+            const SizedBox(height: 16),
+
+            // Filtro de estado de stock
+            DropdownButtonFormField<String>(
+              value: _selectedStockStatus,
+              decoration: InputDecoration(
+                labelText: 'Estado de Stock',
+                prefixIcon:
+                    Icon(Icons.inventory_2_outlined, color: theme.warning),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: null,
+                  child: Text('Todos los estados'),
+                ),
+                DropdownMenuItem(
+                  value: 'low',
+                  child: Text('Stock bajo'),
+                ),
+                DropdownMenuItem(
+                  value: 'out',
+                  child: Text('Agotados'),
+                ),
+              ],
+              onChanged: (value) {
+                setState(() => _selectedStockStatus = value);
+              },
+            ),
+            const SizedBox(height: 20),
+
+            // Información de resultados
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.primary.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: theme.primary.withOpacity(0.3)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, color: theme.primary, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      '${_applyFilters(inventoryProvider.products).length} productos encontrados',
+                      style: TextStyle(
+                        color: theme.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Botones
+            Row(
+              children: [
+                if (_selectedCategory != null || _selectedStockStatus != null)
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _selectedCategory = null;
+                          _selectedStockStatus = null;
+                        });
+                        Navigator.of(context).pop();
+                      },
+                      icon: const Icon(Icons.clear_all_rounded),
+                      label: const Text('Limpiar'),
+                    ),
+                  ),
+                if (_selectedCategory != null || _selectedStockStatus != null)
+                  const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    icon: const Icon(Icons.check_rounded),
+                    label: const Text('Aplicar'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -487,8 +717,7 @@ class _InventoryPageState extends State<InventoryPage> {
                         : 'Código QR',
                     theme),
                 _buildDetailRow('Categoría', product.category, theme),
-                _buildDetailRow('Precio',
-                    '\$ ${product.price.toStringAsFixed(2)} USD', theme),
+                _buildDetailRow('Precio', moneyFormat(product.price), theme),
                 _buildDetailRow(
                     'Stock', '${product.stock} ${product.unit}', theme),
                 if (product.description != null)

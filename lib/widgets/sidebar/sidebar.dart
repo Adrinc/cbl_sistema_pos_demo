@@ -81,7 +81,8 @@ class Sidebar extends StatelessWidget {
                   icon: Icons.shopping_cart_rounded,
                   label: 'Venta Actual',
                   route: Routes.currentSale,
-                  isActive: navigationProvider.isCurrentRoute(Routes.currentSale),
+                  isActive:
+                      navigationProvider.isCurrentRoute(Routes.currentSale),
                 ),
                 const SizedBox(height: 8),
                 SidebarItem(
@@ -95,7 +96,8 @@ class Sidebar extends StatelessWidget {
                   icon: Icons.receipt_long_rounded,
                   label: 'Historial de Ventas',
                   route: Routes.salesHistory,
-                  isActive: navigationProvider.isCurrentRoute(Routes.salesHistory),
+                  isActive:
+                      navigationProvider.isCurrentRoute(Routes.salesHistory),
                 ),
                 const SizedBox(height: 8),
                 SidebarItem(
@@ -109,7 +111,8 @@ class Sidebar extends StatelessWidget {
                   icon: Icons.settings_rounded,
                   label: 'Configuración',
                   route: Routes.configuracion,
-                  isActive: navigationProvider.isCurrentRoute(Routes.configuracion),
+                  isActive:
+                      navigationProvider.isCurrentRoute(Routes.configuracion),
                 ),
               ],
             ),
@@ -126,7 +129,10 @@ class Sidebar extends StatelessWidget {
                 onPressed: () async {
                   final uri = Uri.parse('https://cbluna.com/');
                   if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri, mode: LaunchMode.platformDefault);
+                    await launchUrl(
+                      uri,
+                      webOnlyWindowName: '_self',
+                    );
                   }
                 },
                 icon: const Icon(Icons.exit_to_app_rounded),

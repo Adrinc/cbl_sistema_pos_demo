@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:lector_codigos_barra_demo/theme/theme.dart';
 import 'package:lector_codigos_barra_demo/providers/providers.dart';
 import 'package:lector_codigos_barra_demo/models/models.dart';
+import 'package:lector_codigos_barra_demo/functions/money_format.dart';
 import 'package:lector_codigos_barra_demo/helpers/constants.dart';
 
 /// PlutoGrid para items del carrito (Desktop)
@@ -100,7 +101,7 @@ class _SaleItemsGridState extends State<SaleItemsGrid> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.centerRight,
             child: Text(
-              formatCurrency(price),
+              moneyFormat(price),
               style: TextStyle(
                 color: theme.textPrimary,
                 fontWeight: FontWeight.w500,
@@ -181,7 +182,7 @@ class _SaleItemsGridState extends State<SaleItemsGrid> {
             ),
             alignment: Alignment.centerRight,
             child: Text(
-              formatCurrency(subtotal),
+              moneyFormat(subtotal),
               style: TextStyle(
                 color: theme.success,
                 fontWeight: FontWeight.w700,

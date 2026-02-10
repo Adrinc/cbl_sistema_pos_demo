@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:lector_codigos_barra_demo/theme/theme.dart';
 import 'package:lector_codigos_barra_demo/providers/providers.dart';
 import 'package:lector_codigos_barra_demo/helpers/constants.dart';
+import 'package:lector_codigos_barra_demo/functions/money_format.dart';
 
 /// Widget de totales (Subtotal, IVA, Total)
 class SaleTotals extends StatelessWidget {
@@ -87,7 +88,7 @@ class SaleTotals extends StatelessWidget {
                 ),
               ),
               Text(
-                formatCurrency(cartProvider.subtotal),
+                moneyFormat(cartProvider.subtotal),
                 style: TextStyle(
                   color: theme.textPrimary,
                   fontSize: 16,
@@ -134,7 +135,7 @@ class SaleTotals extends StatelessWidget {
                 ],
               ),
               Text(
-                formatCurrency(cartProvider.tax),
+                moneyFormat(cartProvider.tax),
                 style: TextStyle(
                   color: theme.textPrimary,
                   fontSize: 16,
@@ -174,7 +175,7 @@ class SaleTotals extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  formatCurrency(cartProvider.total),
+                  moneyFormat(cartProvider.total),
                   style: TextStyle(
                     color: theme.success,
                     fontSize: 28,

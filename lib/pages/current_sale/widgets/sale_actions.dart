@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:lector_codigos_barra_demo/theme/theme.dart';
 import 'package:lector_codigos_barra_demo/providers/providers.dart';
 import 'package:lector_codigos_barra_demo/helpers/constants.dart';
+import 'package:lector_codigos_barra_demo/functions/money_format.dart';
 
 /// Botones de acción para la venta
 class SaleActions extends StatelessWidget {
@@ -29,7 +30,9 @@ class SaleActions extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: () {
                 context.go(Routes.scanner);
-                context.read<NavigationProvider>().setCurrentRoute(Routes.scanner);
+                context
+                    .read<NavigationProvider>()
+                    .setCurrentRoute(Routes.scanner);
               },
               icon: const Icon(Icons.arrow_back_rounded, size: 18),
               label: const Text('Seguir Escaneando'),
@@ -97,14 +100,13 @@ class SaleActions extends StatelessWidget {
             ),
           ),
         ),
-        
+
         const Spacer(),
 
         // Vaciar carrito
         OutlinedButton.icon(
-          onPressed: hasItems
-              ? () => _confirmClearCart(context, cartProvider)
-              : null,
+          onPressed:
+              hasItems ? () => _confirmClearCart(context, cartProvider) : null,
           icon: const Icon(Icons.delete_outline_rounded, size: 18),
           label: const Text('Vaciar Ticket'),
           style: OutlinedButton.styleFrom(
@@ -121,9 +123,8 @@ class SaleActions extends StatelessWidget {
 
         // Finalizar venta
         ElevatedButton.icon(
-          onPressed: hasItems
-              ? () => _finalizeSale(context, cartProvider)
-              : null,
+          onPressed:
+              hasItems ? () => _finalizeSale(context, cartProvider) : null,
           icon: const Icon(Icons.check_circle_rounded, size: 20),
           label: const Text('Finalizar Venta'),
           style: ElevatedButton.styleFrom(
@@ -179,9 +180,9 @@ class SaleActions extends StatelessWidget {
 
     if (confirmed == true) {
       cartProvider.clearCart();
-      
+
       if (!context.mounted) return;
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Row(
@@ -248,7 +249,7 @@ class SaleActions extends StatelessWidget {
               Text('Ticket #${sale.id}'),
               const SizedBox(height: 8),
               Text(
-                'Total: ${formatCurrency(sale.total)}',
+                'Total: ${moneyFormat(sale.total)}',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -268,7 +269,9 @@ class SaleActions extends StatelessWidget {
                 Navigator.of(context).pop();
                 // Regresar al scanner
                 context.go(Routes.scanner);
-                context.read<NavigationProvider>().setCurrentRoute(Routes.scanner);
+                context
+                    .read<NavigationProvider>()
+                    .setCurrentRoute(Routes.scanner);
               },
               child: const Text('Continuar'),
             ),

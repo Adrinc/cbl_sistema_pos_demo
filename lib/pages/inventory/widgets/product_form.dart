@@ -46,7 +46,7 @@ class _ProductFormState extends State<ProductForm> {
 
     // Inicializar controladores
     final product = widget.product;
-    
+
     _codeController = TextEditingController(text: product?.code ?? '');
     _nameController = TextEditingController(text: product?.name ?? '');
     _priceController = TextEditingController(
@@ -83,23 +83,28 @@ class _ProductFormState extends State<ProductForm> {
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
     final isEditing = widget.product != null;
+    final isMobile = MediaQuery.of(context).size.width < 600;
 
     return Dialog(
       backgroundColor: theme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
+      insetPadding: isMobile
+          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 24)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 600,
-          maxHeight: 700,
+        constraints: BoxConstraints(
+          maxWidth: isMobile ? double.infinity : 600,
+          maxHeight:
+              MediaQuery.of(context).size.height * (isMobile ? 0.9 : 0.85),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Header
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(isMobile ? 16 : 20),
               decoration: BoxDecoration(
                 color: theme.primary.withOpacity(0.05),
                 borderRadius: const BorderRadius.only(
@@ -115,15 +120,15 @@ class _ProductFormState extends State<ProductForm> {
                   Icon(
                     isEditing ? Icons.edit_rounded : Icons.add_box_rounded,
                     color: theme.primary,
-                    size: 28,
+                    size: isMobile ? 24 : 28,
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: isMobile ? 8 : 12),
                   Expanded(
                     child: Text(
                       isEditing ? 'Editar Producto' : 'Nuevo Producto',
                       style: TextStyle(
                         color: theme.textPrimary,
-                        fontSize: 20,
+                        fontSize: isMobile ? 18 : 20,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -139,7 +144,7 @@ class _ProductFormState extends State<ProductForm> {
             // Formulario
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(isMobile ? 16 : 20),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -181,7 +186,9 @@ class _ProductFormState extends State<ProductForm> {
                                   children: [
                                     const Icon(Icons.barcode_reader, size: 20),
                                     const SizedBox(width: 8),
-                                    Text('Barcode', style: TextStyle(color: theme.textPrimary)),
+                                    Text('Barcode',
+                                        style: TextStyle(
+                                            color: theme.textPrimary)),
                                   ],
                                 ),
                               ),
@@ -189,9 +196,12 @@ class _ProductFormState extends State<ProductForm> {
                                 value: 'qr',
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.qr_code_2_rounded, size: 20),
+                                    const Icon(Icons.qr_code_2_rounded,
+                                        size: 20),
                                     const SizedBox(width: 8),
-                                    Text('QR', style: TextStyle(color: theme.textPrimary)),
+                                    Text('QR',
+                                        style: TextStyle(
+                                            color: theme.textPrimary)),
                                   ],
                                 ),
                               ),
@@ -245,7 +255,8 @@ class _ProductFormState extends State<ProductForm> {
                       DropdownButtonFormField<String>(
                         value: _selectedCategory,
                         decoration: InputDecoration(
-                          prefixIcon: Icon(Icons.category_rounded, color: theme.primary),
+                          prefixIcon: Icon(Icons.category_rounded,
+                              color: theme.primary),
                         ),
                         items: ProductCategories.all.map((category) {
                           return DropdownMenuItem(
@@ -282,11 +293,15 @@ class _ProductFormState extends State<ProductForm> {
                                   controller: _priceController,
                                   decoration: InputDecoration(
                                     hintText: '0.00',
-                                    prefixIcon: Icon(Icons.attach_money, color: theme.success),
+                                    prefixIcon: Icon(Icons.attach_money,
+                                        color: theme.success),
                                   ),
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                          decimal: true),
                                   inputFormatters: [
-                                    FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                                    FilteringTextInputFormatter.allow(
+                                        RegExp(r'^\d+\.?\d{0,2}')),
                                   ],
                                   validator: (value) {
                                     if (value == null || value.trim().isEmpty) {
@@ -316,7 +331,8 @@ class _ProductFormState extends State<ProductForm> {
                                   controller: _stockController,
                                   decoration: InputDecoration(
                                     hintText: '0',
-                                    prefixIcon: Icon(Icons.inventory_2_outlined, color: theme.warning),
+                                    prefixIcon: Icon(Icons.inventory_2_outlined,
+                                        color: theme.warning),
                                   ),
                                   keyboardType: TextInputType.number,
                                   inputFormatters: [
@@ -347,7 +363,8 @@ class _ProductFormState extends State<ProductForm> {
                       DropdownButtonFormField<String>(
                         value: _selectedUnit,
                         decoration: InputDecoration(
-                          prefixIcon: Icon(Icons.straighten_rounded, color: theme.accent),
+                          prefixIcon: Icon(Icons.straighten_rounded,
+                              color: theme.accent),
                         ),
                         items: ProductUnits.all.map((unit) {
                           return DropdownMenuItem(
@@ -388,7 +405,7 @@ class _ProductFormState extends State<ProductForm> {
 
             // Footer con botones
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(isMobile ? 16 : 20),
               decoration: BoxDecoration(
                 color: theme.background,
                 borderRadius: const BorderRadius.only(
@@ -404,11 +421,12 @@ class _ProductFormState extends State<ProductForm> {
                 children: [
                   // Cancelar
                   OutlinedButton(
-                    onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                    child: const Text('Cancelar'),
+                    onPressed:
+                        _isLoading ? null : () => Navigator.of(context).pop(),
+                    child: Text(isMobile ? 'Cancelar' : 'Cancelar'),
                   ),
 
-                  const SizedBox(width: 12),
+                  SizedBox(width: isMobile ? 8 : 12),
 
                   // Guardar
                   ElevatedButton(
@@ -422,7 +440,9 @@ class _ProductFormState extends State<ProductForm> {
                               color: Colors.white,
                             ),
                           )
-                        : Text(isEditing ? 'Guardar Cambios' : 'Crear Producto'),
+                        : Text(isEditing
+                            ? (isMobile ? 'Guardar' : 'Guardar Cambios')
+                            : (isMobile ? 'Crear' : 'Crear Producto')),
                   ),
                 ],
               ),
@@ -464,7 +484,9 @@ class _ProductFormState extends State<ProductForm> {
         price: double.parse(_priceController.text.trim()),
         stock: int.parse(_stockController.text.trim()),
         codeType: _selectedCodeType,
-        brand: _brandController.text.trim().isEmpty ? null : _brandController.text.trim(),
+        brand: _brandController.text.trim().isEmpty
+            ? null
+            : _brandController.text.trim(),
         description: _descriptionController.text.trim().isEmpty
             ? null
             : _descriptionController.text.trim(),

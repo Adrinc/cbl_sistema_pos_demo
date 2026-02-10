@@ -11,6 +11,7 @@ import 'package:lector_codigos_barra_demo/pages/scanner/widgets/code_type_select
 import 'package:lector_codigos_barra_demo/pages/scanner/widgets/manual_input.dart';
 import 'package:lector_codigos_barra_demo/pages/scanner/widgets/last_scanned_cards.dart';
 import 'package:lector_codigos_barra_demo/pages/scanner/widgets/sale_summary_widget.dart';
+import 'package:lector_codigos_barra_demo/pages/scanner/widgets/scanner_banner.dart';
 
 /// Lector de Códigos (Landing Page)
 /// Corazón del sistema POS - Escaneo y agregado de productos
@@ -39,7 +40,16 @@ class _ScannerPageState extends State<ScannerPage> {
 
     return SingleChildScrollView(
       padding: EdgeInsets.all(isMobile ? 16 : 24),
-      child:isMobile ? _buildMobileLayout() : _buildDesktopLayout(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Banner informativo
+          const ScannerBanner(),
+
+          // Layout principal
+          isMobile ? _buildMobileLayout() : _buildDesktopLayout(),
+        ],
+      ),
     );
   }
 
@@ -49,8 +59,9 @@ class _ScannerPageState extends State<ScannerPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final leftWidth = constraints.maxWidth * 0.4; // 40%
-        final rightWidth = constraints.maxWidth * 0.6 - 24; // 60% menos el spacing
-        
+        final rightWidth =
+            constraints.maxWidth * 0.6 - 24; // 60% menos el spacing
+
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -61,43 +72,46 @@ class _ScannerPageState extends State<ScannerPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-              // Selector de tipo de código
-              CodeTypeSelector(
-                selectedType: scannerProvider.selectedCodeType,
-                onChanged: (type) {
-                  setState(() {
-                    scannerProvider.setCodeType(type);
-                  });
-                },
-              ),
-              
-              const SizedBox(height: 20),
+                  // Selector de tipo de código
+                  CodeTypeSelector(
+                    selectedType: scannerProvider.selectedCodeType,
+                    onChanged: (type) {
+                      setState(() {
+                        scannerProvider.setCodeType(type);
+                      });
+                    },
+                  ),
 
-              // Simulador de cámara
-              CameraSimulator(
-                isScanning: scannerProvider.isScanning,
-                codeType: scannerProvider.selectedCodeType,
-              ),
+                  const SizedBox(height: 20),
 
-              const SizedBox(height: 20),
+                  // Simulador de cámara
+                  CameraSimulator(
+                    isScanning: scannerProvider.isScanning,
+                    codeType: scannerProvider.selectedCodeType,
+                    lastScannedCode: scannerProvider.lastScanned.isNotEmpty
+                        ? scannerProvider.lastScanned.first.code
+                        : null,
+                  ),
 
-              // Botón de escaneo
-              Center(
-                child: ScanButton(
-                  onPressed: _handleScan,
-                  isScanning: scannerProvider.isScanning,
-                ),
-              ),
+                  const SizedBox(height: 20),
 
-              const SizedBox(height: 24),
+                  // Botón de escaneo
+                  Center(
+                    child: ScanButton(
+                      onPressed: _handleScan,
+                      isScanning: scannerProvider.isScanning,
+                    ),
+                  ),
 
-              // Entrada manual
-              ManualInput(
-                controller: _manualCodeController,
-                onSubmit: _handleManualSearch,
-                enabled: !scannerProvider.isScanning,
-              ),
-            ],
+                  const SizedBox(height: 24),
+
+                  // Entrada manual
+                  ManualInput(
+                    controller: _manualCodeController,
+                    onSubmit: _handleManualSearch,
+                    enabled: !scannerProvider.isScanning,
+                  ),
+                ],
               ),
             ),
 
@@ -145,6 +159,9 @@ class _ScannerPageState extends State<ScannerPage> {
         CameraSimulator(
           isScanning: scannerProvider.isScanning,
           codeType: scannerProvider.selectedCodeType,
+          lastScannedCode: scannerProvider.lastScanned.isNotEmpty
+              ? scannerProvider.lastScanned.first.code
+              : null,
         ),
 
         const SizedBox(height: 16),
@@ -163,7 +180,8 @@ class _ScannerPageState extends State<ScannerPage> {
             const SizedBox(width: 12),
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: scannerProvider.isScanning ? null : _handleImageUpload,
+                onPressed:
+                    scannerProvider.isScanning ? null : _handleImageUpload,
                 icon: const Icon(Icons.photo_library_rounded, size: 20),
                 label: const Text('Foto'),
                 style: ElevatedButton.styleFrom(
@@ -198,7 +216,9 @@ class _ScannerPageState extends State<ScannerPage> {
         // Resumen de venta
         const SaleSummaryWidget(isMobile: true),
 
-        const SizedBox(height: 80), // Espacio para evitar que el contenido quede debajo del bottomBar
+        const SizedBox(
+            height:
+                80), // Espacio para evitar que el contenido quede debajo del bottomBar
       ],
     );
   }
@@ -213,7 +233,7 @@ class _ScannerPageState extends State<ScannerPage> {
 
     // Mostrar diálogo para seleccionar producto (simulación)
     final selectedProduct = await _showProductSelectorDialog();
-    
+
     if (selectedProduct == null) return;
 
     // Simular escaneo del producto seleccionado

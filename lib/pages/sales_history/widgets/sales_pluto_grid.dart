@@ -75,6 +75,7 @@ class _SalesPlutoGridState extends State<SalesPlutoGrid> {
               enableCellBorderHorizontal: true,
               oddRowColor: theme.background,
               evenRowColor: theme.surface,
+              rowHeight: 70,
             ),
             columnSize: const PlutoGridColumnSizeConfig(
               autoSizeMode: PlutoAutoSizeMode.scale,

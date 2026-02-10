@@ -46,22 +46,30 @@ class ProductCards extends StatelessWidget {
       );
     }
 
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.7,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemCount: products.length,
-      itemBuilder: (context, index) {
-        final product = products[index];
-        return _ProductCard(
-          product: product,
-          onEdit: () => onEdit(product),
-          onDelete: () => onDelete(product),
-          onTap: () => onTap(product),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Ajustar columnas según ancho disponible
+        final crossAxisCount = constraints.maxWidth < 400 ? 1 : 2;
+        final childAspectRatio = constraints.maxWidth < 400 ? 1.0 : 0.8;
+
+        return GridView.builder(
+          padding: const EdgeInsets.all(8),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            childAspectRatio: childAspectRatio,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+          ),
+          itemCount: products.length,
+          itemBuilder: (context, index) {
+            final product = products[index];
+            return _ProductCard(
+              product: product,
+              onEdit: () => onEdit(product),
+              onDelete: () => onDelete(product),
+              onTap: () => onTap(product),
+            );
+          },
         );
       },
     );
@@ -125,7 +133,7 @@ class _ProductCard extends StatelessWidget {
           children: [
             // Header con badge de tipo de código y estado
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: theme.primary.withOpacity(0.05),
                 borderRadius: const BorderRadius.only(
@@ -207,23 +215,28 @@ class _ProductCard extends StatelessWidget {
             // Contenido
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Nombre del producto
-                    Text(
-                      product.name,
-                      style: TextStyle(
-                        color: theme.textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        height: 1.2,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        return Text(
+                          product.name,
+                          style: TextStyle(
+                            color: theme.textPrimary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            height: 1.2,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        );
+                      },
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
 
                     // Marca
                     if (product.brand != null)
@@ -237,7 +250,7 @@ class _ProductCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
 
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
 
                     // Categoría
                     Container(

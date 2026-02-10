@@ -4,6 +4,7 @@ import 'package:lector_codigos_barra_demo/theme/theme.dart';
 import 'package:lector_codigos_barra_demo/providers/providers.dart';
 import 'package:lector_codigos_barra_demo/models/models.dart';
 import 'package:lector_codigos_barra_demo/helpers/constants.dart';
+import 'package:lector_codigos_barra_demo/functions/money_format.dart';
 
 /// Lista de cards con items del carrito (Mobile)
 class SaleItemsList extends StatelessWidget {
@@ -194,7 +195,7 @@ class SaleItemsList extends StatelessWidget {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 16),
             Divider(height: 1, color: theme.border),
             const SizedBox(height: 16),
@@ -216,7 +217,7 @@ class SaleItemsList extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      formatCurrency(item.product.price),
+                      moneyFormat(item.product.price),
                       style: TextStyle(
                         color: theme.textPrimary,
                         fontSize: 14,
@@ -288,7 +289,7 @@ class SaleItemsList extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        formatCurrency(item.subtotal),
+                        moneyFormat(item.subtotal),
                         style: TextStyle(
                           color: theme.success,
                           fontSize: 15,
