@@ -231,6 +231,8 @@ class _SaleItemsGridState extends State<SaleItemsGrid> {
 
     return Container(
       height: 500,
+      key: ValueKey(
+          'cart_${cartProvider.items.length}_${cartProvider.items.map((e) => e.id).join('_')}'),
       decoration: BoxDecoration(
         color: theme.surface,
         borderRadius: BorderRadius.circular(12),

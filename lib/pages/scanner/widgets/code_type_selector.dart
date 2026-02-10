@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lector_codigos_barra_demo/theme/theme.dart';
 
-/// Selector de tipo de código (Barcode / QR)
+/// Selector de tipo de código (Barcode / QR / Manual)
 class CodeTypeSelector extends StatelessWidget {
-  final String selectedType; // 'barcode' | 'qr'
+  final String selectedType; // 'barcode' | 'qr' | 'manual'
   final Function(String) onChanged;
 
   const CodeTypeSelector({
@@ -31,7 +31,7 @@ class CodeTypeSelector extends StatelessWidget {
             context: context,
             theme: theme,
             icon: Icons.barcode_reader,
-            label: 'Código de Barras',
+            label: 'Barcode',
             value: 'barcode',
             isSelected: selectedType == 'barcode',
             isMobile: isMobile,
@@ -41,9 +41,19 @@ class CodeTypeSelector extends StatelessWidget {
             context: context,
             theme: theme,
             icon: Icons.qr_code_2_rounded,
-            label: 'Código QR',
+            label: 'QR',
             value: 'qr',
             isSelected: selectedType == 'qr',
+            isMobile: isMobile,
+          ),
+          const SizedBox(width: 4),
+          _buildOption(
+            context: context,
+            theme: theme,
+            icon: Icons.keyboard_rounded,
+            label: 'Manual',
+            value: 'manual',
+            isSelected: selectedType == 'manual',
             isMobile: isMobile,
           ),
         ],

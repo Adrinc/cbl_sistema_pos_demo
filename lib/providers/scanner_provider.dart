@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:lector_codigos_barra_demo/models/models.dart';
 import 'package:lector_codigos_barra_demo/data/mock_data.dart';
@@ -8,10 +9,19 @@ class ScannerProvider extends ChangeNotifier {
   final List<ScanResult> _lastScanned = [];
   bool _isScanning = false;
   String _selectedCodeType = 'barcode'; // 'barcode' | 'qr'
+  bool _showBarcodePreview = false; // Mostrar código solo durante escaneo
+  Timer? _barcodeTimer;
 
   List<ScanResult> get lastScanned => List.unmodifiable(_lastScanned);
   bool get isScanning => _isScanning;
   String get selectedCodeType => _selectedCodeType;
+  bool get showBarcodePreview => _showBarcodePreview;
+
+  @override
+  void dispose() {
+    _barcodeTimer?.cancel();
+    super.dispose();
+  }
 
   /// Cambiar tipo de código (barcode o QR)
   void setCodeType(String codeType) {
@@ -37,6 +47,10 @@ class ScannerProvider extends ChangeNotifier {
   Future<ScanResult> scanProduct(String code) async {
     startScanning();
 
+    // Mostrar preview del código durante el escaneo
+    _showBarcodePreview = true;
+    notifyListeners();
+
     // Simular delay del escaneo
     await Future.delayed(
       Duration(milliseconds: ScanningConfig.scanAnimationDuration),
@@ -60,6 +74,13 @@ class ScannerProvider extends ChangeNotifier {
     _addToHistory(result);
 
     stopScanning();
+
+    // Ocultar preview después de 500ms adicionales (efecto de "capturado")
+    _barcodeTimer?.cancel();
+    _barcodeTimer = Timer(const Duration(milliseconds: 500), () {
+      _showBarcodePreview = false;
+      notifyListeners();
+    });
 
     return result;
   }

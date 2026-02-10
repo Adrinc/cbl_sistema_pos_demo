@@ -5,6 +5,7 @@ import 'package:lector_codigos_barra_demo/theme/theme.dart';
 import 'package:lector_codigos_barra_demo/providers/providers.dart';
 import 'package:lector_codigos_barra_demo/helpers/constants.dart';
 import 'package:lector_codigos_barra_demo/functions/money_format.dart';
+import 'package:lector_codigos_barra_demo/pages/current_sale/widgets/payment_dialog.dart';
 
 /// Botones de acción para la venta
 class SaleActions extends StatelessWidget {
@@ -210,15 +211,38 @@ class SaleActions extends StatelessWidget {
     final theme = AppTheme.of(context);
     final salesHistoryProvider = context.read<SalesHistoryProvider>();
 
-    // Crear venta desde el carrito
-    final sale = salesHistoryProvider.createSaleFromCart(
-      items: cartProvider.items,
-      cashier: 'Cajero Demo', // Simulado
+    // Crear venta temporal (sin guardar aún)
+    final tempTotal = cartProvider.total;
+    final tempItems = List.from(cartProvider.items);
+
+    // Mostrar diálogo de pago
+    final paymentResult = await showDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return PaymentDialog(
+          totalAmount: tempTotal,
+          saleId: 'TEMP-${DateTime.now().millisecondsSinceEpoch}',
+        );
+      },
     );
 
     if (!context.mounted) return;
 
-    // Mostrar diálogo de confirmación
+    // Si el pago no fue confirmado, salir
+    if (paymentResult == null || paymentResult['confirmed'] != true) {
+      return;
+    }
+
+    // Crear venta con la información del pago
+    final sale = salesHistoryProvider.createSaleFromCart(
+      items: cartProvider.items,
+      cashier: 'Cajero Demo',
+    );
+
+    if (!context.mounted) return;
+
+    // Mostrar diálogo de confirmación con detalles del pago
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -247,16 +271,20 @@ class SaleActions extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Ticket #${sale.id}'),
+              const SizedBox(height: 16),
+              _buildPaymentDetail(
+                  'Total:', moneyFormat(sale.total), theme.textPrimary),
               const SizedBox(height: 8),
-              Text(
-                'Total: ${moneyFormat(sale.total)}',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: theme.success,
-                ),
+              _buildPaymentDetail('Recibido:',
+                  moneyFormat(paymentResult['received']), theme.textSecondary),
+              const SizedBox(height: 8),
+              _buildPaymentDetail(
+                'Cambio:',
+                moneyFormat(paymentResult['change']),
+                theme.success,
+                isBold: true,
               ),
-              const SizedBox(height: 8),
+              const Divider(height: 24),
               Text(
                 '${sale.itemCount} productos vendidos',
                 style: TextStyle(color: theme.textSecondary),
@@ -264,7 +292,7 @@ class SaleActions extends StatelessWidget {
             ],
           ),
           actions: [
-            ElevatedButton(
+            ElevatedButton.icon(
               onPressed: () {
                 Navigator.of(context).pop();
                 // Regresar al scanner
@@ -273,7 +301,11 @@ class SaleActions extends StatelessWidget {
                     .read<NavigationProvider>()
                     .setCurrentRoute(Routes.scanner);
               },
-              child: const Text('Continuar'),
+              icon: const Icon(Icons.receipt_long_rounded),
+              label: const Text('Nueva Venta'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.success,
+              ),
             ),
           ],
         );
@@ -284,5 +316,30 @@ class SaleActions extends StatelessWidget {
 
     // Limpiar carrito
     cartProvider.clearCart();
+  }
+
+  Widget _buildPaymentDetail(String label, String value, Color color,
+      {bool isBold = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: color,
+            fontSize: 14,
+            fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            color: color,
+            fontSize: isBold ? 18 : 16,
+            fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+          ),
+        ),
+      ],
+    );
   }
 }
