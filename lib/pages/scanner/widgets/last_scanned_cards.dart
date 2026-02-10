@@ -22,46 +22,58 @@ class LastScannedCards extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header con título y botones
+        // Header con título y botones (responsive)
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.shopping_cart_rounded,
-                  color: theme.primary,
-                  size: 22,
-                ),
-                const SizedBox(width: 10),
-                Text(
-                  'Carrito de Escaneados',
-                  style: TextStyle(
-                    color: theme.textPrimary,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+            Expanded(
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.shopping_cart_rounded,
+                    color: theme.primary,
+                    size: isMobile ? 20 : 22,
                   ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    '${cartProvider.items.length} items',
-                    style: TextStyle(
-                      color: theme.primary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                  SizedBox(width: isMobile ? 6 : 10),
+                  if (!isMobile)
+                    Text(
+                      'Carrito de Escaneados',
+                      style: TextStyle(
+                        color: theme.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  if (isMobile)
+                    Text(
+                      'Carrito',
+                      style: TextStyle(
+                        color: theme.textPrimary,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  SizedBox(width: isMobile ? 6 : 8),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isMobile ? 8 : 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${cartProvider.items.length}',
+                      style: TextStyle(
+                        color: theme.primary,
+                        fontSize: isMobile ? 11 : 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             // Botón limpiar carrito (más visible y profesional)
             ElevatedButton.icon(
@@ -121,14 +133,17 @@ class LastScannedCards extends StatelessWidget {
                   ),
                 );
               },
-              icon: const Icon(Icons.delete_sweep_rounded, size: 18),
-              label: const Text('Vaciar carrito'),
+              icon: Icon(
+                Icons.delete_sweep_rounded,
+                size: isMobile ? 16 : 18,
+              ),
+              label: Text(isMobile ? 'Vaciar' : 'Vaciar carrito'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.error,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
+                padding: EdgeInsets.symmetric(
+                  horizontal: isMobile ? 10 : 16,
+                  vertical: isMobile ? 8 : 10,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -140,15 +155,18 @@ class LastScannedCards extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // Lista de productos del carrito con scroll
+        // Lista de productos del carrito con scroll (más recientes arriba)
         ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 400),
           child: ListView.separated(
             shrinkWrap: true,
+            reverse: true, // Invertir para mostrar los más recientes arriba
             itemCount: cartProvider.items.length,
             separatorBuilder: (context, index) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
-              final cartItem = cartProvider.items[index];
+              // Acceder en orden reverso
+              final cartItem =
+                  cartProvider.items[cartProvider.items.length - 1 - index];
               return _buildCartItemCard(
                 context,
                 theme,
@@ -225,7 +243,7 @@ class LastScannedCards extends StatelessWidget {
         ),
       ),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(isMobile ? 10 : 14),
         decoration: BoxDecoration(
           color: theme.surface,
           borderRadius: BorderRadius.circular(10),
@@ -245,23 +263,23 @@ class LastScannedCards extends StatelessWidget {
           children: [
             // Icono de tipo de código
             Container(
-              width: isMobile ? 48 : 56,
-              height: isMobile ? 48 : 56,
+              width: isMobile ? 40 : 56,
+              height: isMobile ? 40 : 56,
               decoration: BoxDecoration(
                 color: theme.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
                 product.codeType == 'qr'
                     ? Icons.qr_code_2_rounded
                     : Icons.barcode_reader,
                 color: theme.primary,
-                size: isMobile ? 24 : 28,
+                size: isMobile ? 20 : 28,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: isMobile ? 8 : 12),
 
-            // Info del producto
+            // Info del producto (compacta en mobile)
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -270,77 +288,112 @@ class LastScannedCards extends StatelessWidget {
                     product.name,
                     style: TextStyle(
                       color: theme.textPrimary,
-                      fontSize: 14,
+                      fontSize: isMobile ? 13 : 14,
                       fontWeight: FontWeight.w600,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Text(
-                        product.code,
-                        style: TextStyle(
-                          color: theme.textSecondary,
-                          fontSize: 10,
-                          fontFamily: 'monospace',
+                  const SizedBox(height: 4),
+                  // En mobile mostrar precio directamente aquí
+                  if (isMobile) ...[
+                    Row(
+                      children: [
+                        Text(
+                          moneyFormat(product.price),
+                          style: TextStyle(
+                            color: theme.success,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.success.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            'x${cartItem.quantity}',
+                            style: TextStyle(
+                              color: theme.success,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: theme.textSecondary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          product.category,
+                      ],
+                    ),
+                  ] else ...[
+                    Row(
+                      children: [
+                        Text(
+                          product.code,
                           style: TextStyle(
                             color: theme.textSecondary,
                             fontSize: 10,
-                            fontWeight: FontWeight.w600,
+                            fontFamily: 'monospace',
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.textSecondary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            product.category,
+                            style: TextStyle(
+                              color: theme.textSecondary,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
 
-            const SizedBox(width: 12),
+            SizedBox(width: isMobile ? 6 : 12),
 
-            // Sección de precio y cantidad destacada
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
-              decoration: BoxDecoration(
-                color: theme.background,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: theme.border.withValues(alpha: 0.5),
-                  width: 1,
+            // Precio desktop
+            if (!isMobile)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    moneyFormat(product.price),
-                    style: TextStyle(
-                      color: theme.success,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
+                decoration: BoxDecoration(
+                  color: theme.background,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: theme.border.withValues(alpha: 0.5),
+                    width: 1,
                   ),
-                  const SizedBox(height: 4),
-                  if (cartItem.quantity > 0)
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      moneyFormat(product.price),
+                      style: TextStyle(
+                        color: theme.success,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -358,35 +411,30 @@ class LastScannedCards extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                    )
-                  else
-                    Text(
-                      'Stock: ${product.stock}',
-                      style: TextStyle(
-                        color: theme.textSecondary,
-                        fontSize: 11,
-                      ),
                     ),
-                ],
+                  ],
+                ),
               ),
-            ),
 
-            // Controles de cantidad (profesional y seguro)
-            const SizedBox(width: 12),
+            // Controles de cantidad (más compactos en mobile)
+            SizedBox(width: isMobile ? 6 : 12),
             Container(
               decoration: BoxDecoration(
                 color: theme.background,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: theme.border),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              padding: EdgeInsets.symmetric(
+                horizontal: isMobile ? 2 : 4,
+                vertical: isMobile ? 2 : 4,
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // Botón quitar
                   SizedBox(
-                    width: 36,
-                    height: 36,
+                    width: isMobile ? 28 : 36,
+                    height: isMobile ? 28 : 36,
                     child: IconButton(
                       onPressed: () {
                         showDialog(
@@ -417,7 +465,7 @@ class LastScannedCards extends StatelessWidget {
                       },
                       icon: Icon(
                         Icons.remove_rounded,
-                        size: 18,
+                        size: isMobile ? 16 : 18,
                         color: theme.error,
                       ),
                       tooltip: 'Eliminar del carrito',
@@ -427,7 +475,7 @@ class LastScannedCards extends StatelessWidget {
 
                   // Cantidad
                   Container(
-                    width: 44,
+                    width: isMobile ? 32 : 44,
                     decoration: BoxDecoration(
                       color: theme.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
@@ -438,16 +486,16 @@ class LastScannedCards extends StatelessWidget {
                         style: TextStyle(
                           color: theme.primary,
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: isMobile ? 13 : 14,
                         ),
                       ),
                     ),
                   ),
 
-                  // Botón agregar más (resaltado)
+                  // Botón agregar más
                   SizedBox(
-                    width: 36,
-                    height: 36,
+                    width: isMobile ? 28 : 36,
+                    height: isMobile ? 28 : 36,
                     child: IconButton(
                       onPressed: () {
                         cartProvider.addProduct(product);
@@ -469,7 +517,7 @@ class LastScannedCards extends StatelessWidget {
                       },
                       icon: Icon(
                         Icons.add_rounded,
-                        size: 18,
+                        size: isMobile ? 16 : 18,
                         color: theme.success,
                       ),
                       tooltip: 'Agregar una unidad más',
