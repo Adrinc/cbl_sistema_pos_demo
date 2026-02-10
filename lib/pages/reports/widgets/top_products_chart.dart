@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:fl_chart/fl_chart.dart';
 
 import 'package:lector_codigos_barra_demo/theme/theme.dart';
 import 'package:lector_codigos_barra_demo/providers/providers.dart';
 import 'package:lector_codigos_barra_demo/functions/money_format.dart';
 
-/// Bar Chart que muestra los Top 10 productos más vendidos
+/// Widget que muestra los Top 10 productos más vendidos con diseño visual mejorado
 class TopProductsChart extends StatelessWidget {
   const TopProductsChart({super.key});
 
@@ -14,180 +13,122 @@ class TopProductsChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
     final salesHistoryProvider = context.watch<SalesHistoryProvider>();
-    
-    // Agrupar productos por ingresos
-    final Map<String, double> productRevenue = {};
+
+    // Agrupar productos por cantidad vendida y revenue
+    final Map<String, Map<String, dynamic>> productData = {};
     for (final sale in salesHistoryProvider.sales) {
       for (final item in sale.items) {
         final productName = item.product.name;
-        productRevenue[productName] = (productRevenue[productName] ?? 0.0) + item.subtotal;
+        if (!productData.containsKey(productName)) {
+          productData[productName] = {
+            'product': item.product,
+            'quantity': 0,
+            'revenue': 0.0,
+          };
+        }
+        productData[productName]!['quantity'] += item.quantity;
+        productData[productName]!['revenue'] += item.subtotal;
       }
     }
-    
-    if (productRevenue.isEmpty) {
+
+    if (productData.isEmpty) {
       return _buildEmptyState(theme);
     }
-    
-    // Ordenar y tomar top 10
-    final sorted = productRevenue.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    
+
+    // Ordenar por cantidad vendida y tomar top 10
+    final sorted = productData.entries.toList()
+      ..sort((a, b) =>
+          (b.value['quantity'] as int).compareTo(a.value['quantity'] as int));
+
     final top10 = sorted.take(10).toList();
-    
-    // Calcular max para el eje X
-    final maxValue = top10.first.value;
+    final maxQuantity = (top10.first.value['quantity'] as int).toDouble();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Title
-        Padding(
-          padding: const EdgeInsets.only(bottom: 20),
-          child: Text(
-            'Top 10 Productos Más Vendidos',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: theme.textPrimary,
-            ),
-          ),
-        ),
-        
-        // Chart
-        SizedBox(
-          height: top10.length * 60.0,
-          child: Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: BarChart(
-              BarChartData(
-                alignment: BarChartAlignment.spaceAround,
-                maxY: maxValue * 1.2,
-                barTouchData: BarTouchData(
-                  enabled: true,
-                  touchTooltipData: BarTouchTooltipData(
-                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                      final product = top10[groupIndex];
-                      return BarTooltipItem(
-                        '${_truncateText(product.key, 20)}\n${moneyFormat(product.value)}',
-                        TextStyle(
-                          color: theme.surface,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 140,
-                      getTitlesWidget: (value, meta) {
-                        final index = value.toInt();
-                        if (index < 0 || index >= top10.length) {
-                          return const SizedBox();
-                        }
-                        
-                        final product = top10[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: Text(
-                            _truncateText(product.key, 20),
-                            style: TextStyle(
-                              color: theme.textSecondary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            textAlign: TextAlign.right,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  rightTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  topTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 32,
-                      getTitlesWidget: (value, meta) {
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            '\$${(value / 1000).toStringAsFixed(0)}K',
-                            style: TextStyle(
-                              color: theme.textSecondary,
-                              fontSize: 11,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  horizontalInterval: maxValue / 5,
-                  getDrawingHorizontalLine: (value) {
-                    return FlLine(
-                      color: theme.border,
-                      strokeWidth: 1,
-                    );
-                  },
-                ),
-                borderData: FlBorderData(
-                  show: true,
-                  border: Border(
-                    bottom: BorderSide(color: theme.border, width: 1),
-                    left: BorderSide(color: theme.border, width: 1),
-                  ),
-                ),
-                barGroups: List.generate(top10.length, (index) {
-                  final product = top10[index];
-                  
-                  // Gradient color based on position
-                  final colors = [
-                    theme.success,
-                    theme.primary,
-                    theme.accent,
-                    theme.secondary,
-                    theme.warning,
-                  ];
-                  final color = colors[index % colors.length];
-                  
-                  return BarChartGroupData(
-                    x: index,
-                    barRods: [
-                      BarChartRodData(
-                        toY: product.value,
-                        color: color,
-                        width: 20,
-                        borderRadius: const BorderRadius.only(
-                          topRight: Radius.circular(6),
-                          bottomRight: Radius.circular(6),
-                        ),
-                      ),
-                    ],
-                  );
-                }),
+        // Header
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Top 10 Productos Más Vendidos',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: theme.textPrimary,
               ),
-              swapAnimationDuration: const Duration(milliseconds: 300),
             ),
-          ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: theme.success.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: theme.success, width: 1),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.trending_up,
+                    size: 16,
+                    color: theme.success,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Por Unidades',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: theme.success,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
+
+        const SizedBox(height: 20),
+
+        // Products List
+        ...List.generate(top10.length, (index) {
+          final entry = top10[index];
+          final product = entry.value['product'];
+          final quantity = entry.value['quantity'] as int;
+          final revenue = entry.value['revenue'] as double;
+          final percentage = (quantity / maxQuantity) * 100;
+
+          // Colors based on position
+          final colors = [
+            theme.success,
+            theme.primary,
+            theme.accent,
+            theme.secondary,
+            theme.warning,
+            const Color(0xFF8B5CF6),
+            const Color(0xFFEC4899),
+            const Color(0xFF14B8A6),
+            const Color(0xFFF97316),
+            const Color(0xFF06B6D4),
+          ];
+          final color = colors[index % colors.length];
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _ProductRankItem(
+              rank: index + 1,
+              productName: entry.key,
+              category: product.category,
+              quantity: quantity,
+              revenue: revenue,
+              percentage: percentage,
+              color: color,
+              theme: theme,
+            ),
+          );
+        }),
       ],
     );
-  }
-
-  String _truncateText(String text, int maxLength) {
-    if (text.length <= maxLength) return text;
-    return '${text.substring(0, maxLength - 3)}...';
   }
 
   Widget _buildEmptyState(AppThemeExtension theme) {
@@ -213,6 +154,156 @@ class TopProductsChart extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ProductRankItem extends StatelessWidget {
+  final int rank;
+  final String productName;
+  final String category;
+  final int quantity;
+  final double revenue;
+  final double percentage;
+  final Color color;
+  final AppThemeExtension theme;
+
+  const _ProductRankItem({
+    required this.rank,
+    required this.productName,
+    required this.category,
+    required this.quantity,
+    required this.revenue,
+    required this.percentage,
+    required this.color,
+    required this.theme,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Truncate long names
+    final displayName = productName.length > 40
+        ? '${productName.substring(0, 37)}...'
+        : productName;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.border, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: theme.textPrimary.withOpacity(0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Header Row
+          Row(
+            children: [
+              // Rank Badge
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Center(
+                  child: Text(
+                    '#$rank',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 12),
+
+              // Product Info
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      displayName,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: theme.textPrimary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      category,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Stats
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.shopping_bag_outlined,
+                        size: 14,
+                        color: theme.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '$quantity unid.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: theme.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    moneyFormat(revenue),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: theme.success,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+
+          // Progress Bar
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: percentage / 100,
+              minHeight: 8,
+              backgroundColor: theme.border,
+              valueColor: AlwaysStoppedAnimation<Color>(color),
+            ),
+          ),
+        ],
       ),
     );
   }

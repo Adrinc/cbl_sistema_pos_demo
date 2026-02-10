@@ -18,17 +18,17 @@ class KpiCards extends StatelessWidget {
     final theme = AppTheme.of(context);
     final salesHistoryProvider = context.watch<SalesHistoryProvider>();
     final inventoryProvider = context.watch<InventoryProvider>();
-    
+
     // Calcular fecha de hoy (8 de febrero 2026)
     final today = DateTime(2026, 2, 8);
-    
+
     // Filtrar ventas del día
     final todaySales = salesHistoryProvider.sales.where((sale) {
       return sale.date.year == today.year &&
-             sale.date.month == today.month &&
-             sale.date.day == today.day;
+          sale.date.month == today.month &&
+          sale.date.day == today.day;
     }).toList();
-    
+
     // Calcular KPIs
     final totalSales = todaySales.length;
     final totalRevenue = todaySales.fold<double>(
@@ -40,16 +40,17 @@ class KpiCards extends StatelessWidget {
       (sum, sale) => sum + sale.itemCount,
     );
     final averageTicket = totalSales > 0 ? totalRevenue / totalSales : 0.0;
-    
+
     // Calcular categoría top (por ingresos)
     final Map<String, double> categoryRevenue = {};
     for (final sale in todaySales) {
       for (final item in sale.items) {
         final category = item.product.category;
-        categoryRevenue[category] = (categoryRevenue[category] ?? 0.0) + item.subtotal;
+        categoryRevenue[category] =
+            (categoryRevenue[category] ?? 0.0) + item.subtotal;
       }
     }
-    
+
     String topCategory = 'N/A';
     double topCategoryRevenue = 0.0;
     if (categoryRevenue.isNotEmpty) {
@@ -64,12 +65,12 @@ class KpiCards extends StatelessWidget {
         // Responsive: 2 columnas en mobile, 4 en desktop
         final isMobile = constraints.maxWidth < 768;
         final crossAxisCount = isMobile ? 2 : 4;
-        
+
         return GridView.count(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           crossAxisCount: crossAxisCount,
-          childAspectRatio: isMobile ? 1.3 : 1.5,
+          childAspectRatio: isMobile ? 1.3 : 2.2,
           crossAxisSpacing: 16,
           mainAxisSpacing: 16,
           children: [
@@ -132,9 +133,9 @@ class _KpiCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = AppTheme.of(context);
-    
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.surface,
         borderRadius: BorderRadius.circular(12),
@@ -147,16 +148,14 @@ class _KpiCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Row(
         children: [
           // Icon
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: backgroundColor,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               icon,
@@ -164,48 +163,57 @@ class _KpiCard extends StatelessWidget {
               size: 28,
             ),
           ),
-          
-          // Spacer
-          const SizedBox(height: 12),
-          
-          // Value
-          Flexible(
-            child: Text(
-              value,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: theme.textPrimary,
-                height: 1.2,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+
+          const SizedBox(width: 16),
+
+          // Content
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Title
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: theme.textSecondary,
+                    letterSpacing: 0.3,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+
+                const SizedBox(height: 4),
+
+                // Value
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: theme.textPrimary,
+                    height: 1.2,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+
+                const SizedBox(height: 2),
+
+                // Subtitle
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: theme.textDisabled,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
-          ),
-          
-          const SizedBox(height: 4),
-          
-          // Title
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: theme.textSecondary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          
-          // Subtitle
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 12,
-              color: theme.textDisabled,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
